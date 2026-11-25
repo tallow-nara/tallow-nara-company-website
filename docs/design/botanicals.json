@@ -1,0 +1,56 @@
+{
+  "date": "2026-09-10",
+  "method": "built-in imagegen",
+  "reference": "codex-clipboard-b334cfda-7ee8-449d-916d-2c0e15318a54.png (style only)",
+  "assets": [
+    {
+      "name": "olive",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-e29a29f1-d08a-4583-9f80-ddd8bceb5179.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. One slender olive branch curving gently from lower left to upper right, with 10–14 narrow mature olive-green leaves. Fine leaf veins, muted silver-green undersides, one small green olive near a junction. Flat lay photographic specimen, vertical 2:3 composition.",
+      "output": "public/images/botanicals/olive.webp",
+      "accepted": true
+    },
+    {
+      "name": "chamomile",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-2520fac5-c9ed-4eb1-b0e7-71210910f350.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. A small loose cluster of three real white chamomile flowers with ochre yellow textured centers, one front-facing large bloom and two smaller blooms, a short delicate green stem and just a little feathery foliage. Natural white petals with slight irregularity and translucent edges. Compact square composition.",
+      "output": "public/images/botanicals/chamomile.webp",
+      "accepted": true
+    },
+    {
+      "name": "calendula",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-0a259343-03f5-48d8-954d-8ab42b070e43.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. One real golden yellow-orange Calendula officinalis flower with layered narrow petals, a textured darker center, and a short curved stem with two natural green leaves. Three-quarter front view, compact vertical composition.",
+      "output": "public/images/botanicals/calendula.webp",
+      "accepted": true
+    },
+    {
+      "name": "lavender",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-7867d3ff-1dbb-4a5b-be70-f4950cda3463.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. Three slender natural lavender sprigs loosely crossing at their base, dusty purple tiny florets and silver-green narrow leaves. Delicate irregular stems, botanical specimen photographed in soft daylight. Vertical composition.",
+      "output": "public/images/botanicals/lavender.webp",
+      "accepted": true
+    },
+    {
+      "name": "rosehip",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-29bd6729-385c-4c66-8b93-11dea3eb142b.png",
+      "prompt": "Create a transparent PNG photographic cutout of a small wild rosehip twig: two ripe terracotta-red rosehips and three serrated olive-green leaves on a short delicate stem, isolated. Botanical editorial macro photograph with realistic fine veins, soft warm daylight, muted natural colors, crisp edges. The background is entirely transparent alpha, including the empty spaces between stems and leaves. Only the physical plant occupies visible pixels. A compact horizontal specimen, fully visible with a small transparent margin.",
+      "output": "public/images/botanicals/rosehip.webp",
+      "accepted": true
+    },
+    {
+      "name": "coconut",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-b503f473-96f4-4136-bc1c-98fc45953067.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. One half of a real coconut, angled to show the creamy white flesh and fibrous brown shell, with one small detached piece of coconut flesh beside it. Natural macro food photography, compact horizontal composition.",
+      "output": "public/images/botanicals/coconut.webp",
+      "accepted": true
+    },
+    {
+      "name": "balm",
+      "source": "/Users/faizalfakhri/.codex/generated_images/01a083ab-e99c-7233-8c10-73a218bd56a0/exec-0bb762ee-39e6-4575-a917-f2e4e091fde0.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: individual transparent photographic cutout for a warm cream and sage skincare scrapbook website. The attached image is STYLE REFERENCE ONLY: match the realistic botanical photography, subtle natural imperfections, soft daylight, warm muted tones; do not recreate the website. Genuinely transparent alpha background including between leaves/petals, not white and not a checkerboard. No text, product packaging, border, drawn illustration, props, table, floor or cast background shadow. Subject entirely in frame, tight framing with a small transparent margin. Sharp natural detail, elegant editorial photography. A single pale ivory balm smear, sculpted with a spatula into a small curved teardrop with soft ridges and a curled peak. Rich waxy buttery texture, satin highlights, realistic macro cosmetic texture photography, square composition. No container, utensil or surface; only the isolated cream shape.",
+      "output": "public/images/botanicals/balm.webp",
+      "accepted": true
+    }
+  ]
+}

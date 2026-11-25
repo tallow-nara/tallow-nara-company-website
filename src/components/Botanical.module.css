@@ -1,0 +1,11 @@
+:where(.asset) {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+.image {
+  object-fit: contain;
+}

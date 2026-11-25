@@ -1,44 +1,43 @@
-import ProductCard from "../../components/ProductCard";
+import ProductCatalog from "../../components/ProductCatalog";
+import Comparison from "../../components/Comparison";
+import Breadcrumbs from "../../components/Breadcrumbs";
+import { ContactBanner } from "../../components/Footer";
+import { pageMetadata } from "../../lib/seo";
 
-function Shop() {
+export const metadata = pageMetadata(
+  "Produk Tallow Balm & Sabun",
+  "Jelajahi Luxury Calendula Tallow Balm, Tallow Balm Multifungsi, dan Nourishing Tallow Liquid Soap. Bandingkan bahan dan kenali rutinitas pemakaiannya.",
+  "/shop",
+  "shop",
+);
+
+export default function Shop() {
   return (
-    <main>
-      <section 
-        id="page-header" 
-        style={{ backgroundImage: "url('/img/backgroundpage.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}
-      >
-        <div style={{ marginTop: '220px' }}>
-          <h2>#KoleksiLengkap</h2>
-          <p>Belanja semua produk alami Tallownara di sini</p>
-        </div>
-      </section>
-
-      <section id="product1" className="section-p1">
-        <div className="pro-container">
-          <ProductCard
-            image="/img/products/product1.jpg"
-            category="Tallow Balm"
-            title="NEW FORMULA Luxury Grassfed Beef Tallow Balm with Calendula Herbs"
-            bpom="NA18250118219"
-            safeForAll={true}
-          />
-          <ProductCard
-            image="/img/products/product2.jpg"
-            category="Tallow Balm"
-            title="Tallow Balm Multifungsi Pelembab Alami Grass Fed"
-            safeForAll={true}
-          />
-          <ProductCard
-            image="/img/products/product3.jpg"
-            category="Soap"
-            title="Nourishing Tallow Liquid Soap, Sabun Tallow Kastil Alami"
-            bpom="NA18250702788"
-            safeForAll={true}
-          />
-        </div>
-      </section>
+    <main id="main-content" tabIndex={-1}>
+      <div className="container">
+        <Breadcrumbs
+          items={[
+            { href: "/", label: "Beranda" },
+            { href: "/shop", label: "Produk" },
+          ]}
+        />
+        <section className="page-intro">
+          <span className="eyebrow">RAK KEBAIKAN TALLOWNARA</span>
+          <h1>
+            Teman kecil untuk
+            <br />
+            <em>rutinitas yang berarti.</em>
+          </h1>
+          <p className="lede">
+            Tiga pilihan perawatan berbasis tallow. Kenali bahan, karakter, dan
+            cara pakainya sebelum memilih teman rutinitasmu.
+          </p>
+        </section>
+        <ProductCatalog />
+      </div>
+      <Comparison />
+      <div style={{ height: 65 }} />
+      <ContactBanner />
     </main>
   );
 }
-
-export default Shop;

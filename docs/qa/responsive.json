@@ -1,0 +1,247 @@
+[
+  {
+    "path": "/",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/shop",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/about",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/contact",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "targetWidth": 360,
+    "outside": [],
+    "scrollWidth": 360,
+    "width": 360
+  },
+  {
+    "path": "/",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/shop",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/about",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/contact",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "targetWidth": 390,
+    "outside": [],
+    "scrollWidth": 390,
+    "width": 390
+  },
+  {
+    "path": "/",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/shop",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/about",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/contact",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "targetWidth": 768,
+    "outside": [],
+    "scrollWidth": 768,
+    "width": 768
+  },
+  {
+    "path": "/",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/shop",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/about",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/contact",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "targetWidth": 1024,
+    "outside": [],
+    "scrollWidth": 1024,
+    "width": 1024
+  },
+  {
+    "path": "/",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/shop",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/about",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/contact",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "targetWidth": 1440,
+    "outside": [],
+    "scrollWidth": 1440,
+    "width": 1440
+  }
+]
