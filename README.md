@@ -1,6 +1,6 @@
 # Tallownara — Scrapbook Hangat Nusantara
 
-Website promosi dan showcase tiga produk Tallownara, berbasis Next.js App Router dan React. Bahasa Indonesia, tanpa harga/checkout internal, dengan konversi melalui WhatsApp dan Shopee.
+Website Tallownara dengan katalog dan checkout dwibahasa, dashboard admin, serta backend Next.js App Router. Aplikasi, konfigurasi, skrip, dan tes menggunakan TypeScript dalam mode strict.
 
 ## Menjalankan
 
@@ -34,8 +34,8 @@ Font dan gambar tersedia lokal. Build tidak memerlukan Google Fonts, API key, da
 
 ## Memperbarui konten
 
-- `src/data/products.js`: nama, slug, bahan pilihan, manfaat, panduan, FAQ, galeri, BPOM, tautan Shopee, dan sumber informasi.
-- `src/data/site.js`: domain canonical, kontak, navigasi, dan FAQ umum.
+- `src/data/products.ts`: nama, slug, bahan pilihan, manfaat, panduan, FAQ, galeri, BPOM, tautan Shopee, dan sumber informasi.
+- `src/data/site.ts`: domain canonical, kontak, navigasi, dan FAQ umum.
 - `docs/content-sources.md`: pemetaan dokumen serta konflik informasi yang sengaja tidak dipublikasikan.
 - `src/app/globals.css`: token warna, tipografi, dan elemen dasar. Style fitur menggunakan CSS Modules.
 - `docs/design/`: acuan visual, dokumentasi aset, dan prompt generasi. `botanicals.md` serta `botanicals.json` mencatat tujuh cutout pelengkap fotografis.
@@ -45,8 +45,8 @@ Jangan menambah harga, rating, stok, ukuran, klaim, atau BPOM berdasarkan asumsi
 Setelah mengganti nama/copy utama atau cutout produk:
 
 ```sh
-node scripts/generate-hero-stickers.mjs
-node scripts/generate-share-images.mjs
+node scripts/generate-hero-stickers.ts
+node scripts/generate-share-images.ts
 ```
 
 Perbarui juga daftar halaman di script tersebut jika menambah route. Slug yang berubah memerlukan redirect permanen agar tautan lama tetap berguna.
@@ -68,6 +68,7 @@ Aplikasi menggunakan `next/image` WebP, font WOFF2 lokal, dan static generation.
 ## Pengujian
 
 ```sh
+npm run typecheck
 npm run lint
 npm test
 ```
@@ -92,3 +93,7 @@ npm run audit:performance
 Variabel opsional: `AUDIT_PATHS` (route dipisahkan koma), `AUDIT_RUNS` (default 3), `AUDIT_OUTPUT` (default `docs/qa/lighthouse`). Pengukuran hanya pada localhost/build production; bukan jaminan kecepatan hosting dan bukan data lapangan INP.
 
 Laporan implementasi dan matriks pemeriksaan browser berada di `docs/qa/`. Untuk rilis, deploy commit yang telah diuji melalui pipeline hosting yang digunakan tim, periksa kembali seluruh CTA dan indexing, lalu pantau Core Web Vitals di Search Console ketika data lapangan tersedia. Tidak ada deployment publik yang dilakukan oleh implementasi lokal ini.
+
+## Checkout dan dashboard
+
+Lihat [panduan konfigurasi Supabase, RajaOngkir, dan admin](docs/commerce-setup.md).

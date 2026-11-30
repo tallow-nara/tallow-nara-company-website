@@ -1,0 +1,202 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--admin-background);
+  --color-foreground: var(--admin-foreground);
+  --color-card: var(--admin-card);
+  --color-card-foreground: var(--admin-foreground);
+  --color-popover: var(--admin-card);
+  --color-popover-foreground: var(--admin-foreground);
+  --color-primary: var(--admin-primary);
+  --color-primary-foreground: var(--admin-primary-foreground);
+  --color-secondary: var(--admin-accent);
+  --color-secondary-foreground: var(--admin-foreground);
+  --color-muted: var(--admin-accent);
+  --color-muted-foreground: var(--admin-muted);
+  --color-accent: var(--admin-accent);
+  --color-accent-foreground: var(--admin-foreground);
+  --color-destructive: var(--admin-destructive);
+  --color-border: var(--admin-border);
+  --color-input: var(--admin-border);
+  --color-ring: var(--admin-ring);
+  --color-sidebar: var(--admin-sidebar);
+  --color-sidebar-foreground: var(--admin-foreground);
+  --color-sidebar-primary: var(--admin-primary);
+  --color-sidebar-primary-foreground: var(--admin-primary-foreground);
+  --color-sidebar-accent: var(--admin-accent);
+  --color-sidebar-accent-foreground: var(--admin-foreground);
+  --color-sidebar-border: var(--admin-border);
+  --color-sidebar-ring: var(--admin-ring);
+}
+
+@layer base {
+  [data-admin] {
+    --admin-background: #f9faf7;
+    --admin-card: #fffefa;
+    --admin-sidebar: #f0f3eb;
+    --admin-foreground: #24372a;
+    --admin-primary: #344e38;
+    --admin-primary-foreground: #ffffff;
+    --admin-accent: #e2eadc;
+    --admin-muted: #526256;
+    --admin-border: #d9e0d4;
+    --admin-ring: #63815e;
+    --admin-destructive: #9c3024;
+
+    background: var(--admin-background);
+    color: var(--admin-foreground);
+    font-size: 0.9375rem;
+  }
+
+  [data-admin] :where(button[data-slot]) {
+    background: transparent;
+    border: 0 solid transparent;
+    font-size: 0.875rem;
+  }
+
+  [data-admin] :where([data-slot="sidebar-menu"], [data-slot="breadcrumb-list"]) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.admin-toolbar {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding-inline: clamp(0.875rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-card);
+}
+
+.admin-toolbar [data-slot="sidebar-trigger"] {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.admin-shell [data-slot="sidebar-container"] {
+  z-index: 25;
+  border-color: var(--admin-border);
+}
+
+.admin-sidebar-header {
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-sidebar-footer {
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-brand,
+.admin-account {
+  gap: 0.65rem;
+}
+
+.admin-brand strong {
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.admin-brand strong + span {
+  color: var(--admin-muted);
+  font-size: 0.75rem;
+}
+
+.admin-brand-mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--admin-primary);
+  color: var(--admin-primary-foreground);
+}
+
+.admin-avatar {
+  background: var(--admin-accent);
+  color: var(--admin-foreground);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.admin-nav-link {
+  min-height: 2.4rem;
+}
+
+[data-collapsible="icon"] :is(.admin-brand, .admin-account) {
+  padding: 0 !important;
+}
+
+[data-collapsible="icon"] :is(.admin-brand, .admin-account) > :not(:first-child) {
+  display: none;
+}
+
+[data-collapsible="icon"] .admin-nav-link {
+  min-height: 2rem;
+}
+
+.admin-page {
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+}
+
+.admin-page > h1 {
+  margin-bottom: 1.4rem;
+  font-family: var(--body);
+  font-size: clamp(1.5rem, 4vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.admin-page-content h2,
+.admin-page-content h3 {
+  font-family: var(--body);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.admin-page-content h2 { font-size: 1.375rem; }
+.admin-page-content h3 { font-size: 1.05rem; }
+
+.admin-gate {
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+}
+
+.admin-gate h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.admin-order-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  background: var(--admin-card);
+}
+
+.admin-order-filters [data-slot="button"] {
+  min-height: 2.65rem;
+  color: var(--admin-primary-foreground);
+}
+
+.admin-empty {
+  padding: 2rem 1rem;
+  border: 1px dashed var(--admin-border);
+  border-radius: 0.75rem;
+  text-align: center;
+}

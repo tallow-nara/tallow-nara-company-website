@@ -32,6 +32,6 @@ Katalog redesign mengikuti tiga produk pada website sebelum redesign. Produk Pur
 
 ## Pengelolaan
 
-Ubah `src/data/products.js` untuk katalog, `src/data/site.js` untuk kontak dan FAQ umum. Simpan sumber untuk perubahan bahan/claim. Sesudah perubahan, jalankan `npm test`, `npm run lint`, `npm run build`, dan pemeriksaan route. Perubahan halaman/nama perlu regenerasi gambar berbagi dengan `node scripts/generate-share-images.mjs`.
+Ubah `src/data/products.ts` untuk katalog, `src/data/site.ts` untuk kontak dan FAQ umum. Simpan sumber untuk perubahan bahan/claim. Sesudah perubahan, jalankan `npm test`, `npm run lint`, `npm run build`, dan pemeriksaan route. Perubahan halaman/nama perlu regenerasi gambar berbagi dengan `node scripts/generate-share-images.ts`.
 
 Dokumen rencana checkout dan stack commerce tetap tersedia sebagai rencana terpisah; redesign ini tidak mengimplementasikan transaksi internal.

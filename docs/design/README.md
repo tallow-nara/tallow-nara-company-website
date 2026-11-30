@@ -13,11 +13,11 @@ Komposisi final dibuat dari HTML/CSS/SVG dan foto terpisah, bukan gambar mockup 
 | `public/images/calendula.webp` | Katalog, detail, panduan | Imagegen, referensi `public/img/products/product1.jpg`; mask ekspor membersihkan hasil latar opaque |
 | `public/images/multifungsi.webp` | Katalog, detail, panduan | Imagegen, referensi `../../product/Mockup Jar 30ml.png` |
 | `public/images/soap.webp` | Katalog, detail, panduan | Imagegen, referensi `../../product/Bottle Mockup 250ml.png` |
-| `public/images/hero-*.webp` | Hero | Turunan cutout dengan outline cream yang sudah digabung ke gambar oleh `scripts/generate-hero-stickers.mjs`; menghindari filter bayangan bertingkat saat render |
+| `public/images/hero-*.webp` | Hero | Turunan cutout dengan outline cream yang sudah digabung ke gambar oleh `scripts/generate-hero-stickers.ts`; menghindari filter bayangan bertingkat saat render |
 | `public/images/*-detail.webp` | Galeri detail | Foto/materi website asli, hanya diubah ukuran dan format |
 | `public/images/story.webp` | Beranda dan cerita | Foto asli project `public/img/about.jpg` |
-| `public/images/og/*.jpg` | Tujuh preview berbagi unik | Komposisi grafis deterministik dari `scripts/generate-share-images.mjs` |
-| `src/components/Doodle.jsx` | Aksen bintang scrapbook | SVG lokal dekoratif |
+| `public/images/og/*.jpg` | Tujuh preview berbagi unik | Komposisi grafis deterministik dari `scripts/generate-share-images.ts` |
+| `src/components/Doodle.tsx` | Aksen bintang scrapbook | SVG lokal dekoratif |
 | `public/images/botanicals/*.webp` | Bunga, daun, bahan, dan tekstur balm | Cutout fotografis dari built-in imagegen; lihat [dokumentasi botanikal](botanicals.md) |
 
 Seluruh aset yang dipakai website tersedia di repository. Sumber gambar asli dipertahankan. Cutout generatif merupakan materi promosi yang direkonstruksi; foto asli tetap tersedia sebagai gambar galeri kedua. Jangan mengambil angka ukuran atau teks kecil hasil generasi sebagai data produk.
