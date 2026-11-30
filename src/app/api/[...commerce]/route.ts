@@ -1,5 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import type { ShopDatabase } from "../../../lib/commerce/database";
+import { cookies } from "next/headers";
+import { hasRecoverySession, recoveryCookieOptions, recoveryRequestCookie, recoverySessionCookie } from "@/lib/commerce/password-recovery";
 import { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 import { backend, configured, isAdmin, sessionClient, verifiedUser } from "../../../lib/commerce/supabase";
@@ -13,6 +15,7 @@ const credentials = z.discriminatedUnion("channel", [
   z.object({ channel: z.literal("whatsapp"), identifier: phone }),
 ]);
 const proofInput = z.object({ type: proofMime, size: z.unknown().optional(), path: z.string().optional() });
+const newPassword = z.string().min(8).max(72).refine((password) => Buffer.byteLength(password) <= 72);
 const authInput = z.object({
   password: z.string().min(1).max(72).optional(), token: z.string().regex(/^\d{6}$/).optional(),
 });
@@ -23,7 +26,34 @@ async function authRequest(client: ShopDatabase, request: Request, action: strin
     if (error) throw error;
     return { ok: true };
   }
-  const body = await request.json();
+  const body: unknown = await request.json();
+  if (action === "request-password-reset") {
+    const { identifier } = z.object({ identifier: z.email().max(254) }).parse(body);
+    const url = new URL(request.url);
+    const { error } = await client.auth.resetPasswordForEmail(identifier.toLowerCase(), { redirectTo: new URL("/", url).href });
+    if (error?.status === 429) {
+      throw new ShopError(error.code === "over_email_send_rate_limit" ? "email_rate_limited" : "rate_limited", 429);
+    }
+    if (error) throw new ShopError("auth_delivery");
+    const jar = await cookies();
+    jar.delete(recoverySessionCookie);
+    jar.set(recoveryRequestCookie, "1", {
+      ...recoveryCookieOptions,
+      maxAge: 60 * 60,
+      secure: url.protocol === "https:",
+    });
+    return { ok: true };
+  }
+  if (action === "update-password") {
+    const { password } = z.object({ password: newPassword }).parse(body);
+    if (!await hasRecoverySession(client)) throw new ShopError("recovery_expired", 403);
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw new ShopError(error.code === "same_password" ? "same_password" : "password_update_failed");
+    (await cookies()).delete(recoverySessionCookie);
+    const { error: logoutError } = await client.auth.signOut({ scope: "global" });
+    if (logoutError) console.error("Session sign-out after password reset failed", logoutError.code);
+    return { ok: true };
+  }
   const { channel, identifier } = credentials.parse(body);
   const { token, password } = authInput.parse(body);
   const identity = channel === "email" ? { email: identifier } : { phone: identifier };

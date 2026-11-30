@@ -50,6 +50,7 @@ const errors: Record<string, [string, string]> = {
   state_changed: ["Status pesanan sudah berubah. Muat ulang detail.", "The order status changed. Reload the details."],
   auth_invalid: ["Data masuk atau kode OTP tidak cocok.", "The credentials or verification code did not match."],
   auth_delivery: ["Kode belum dapat dikirim. Periksa alamat atau nomor dan coba lagi.", "The code could not be sent. Check the address or number and try again."],
+  email_rate_limited: ["Kuota email sementara tercapai. Gunakan tautan pemulihan terbaru yang sudah dikirim di browser yang sama.", "The email limit has been reached. Open the most recent reset email in the same browser."],
   rate_limited: ["Terlalu banyak percobaan. Tunggu sebelum mencoba lagi.", "Too many attempts. Wait before trying again."],
   unverified: ["Verifikasi email atau nomor WhatsApp terlebih dahulu.", "Verify your email or WhatsApp number first."],
   unauthorized: ["Masuk kembali untuk melanjutkan.", "Sign in again to continue."],
@@ -58,6 +59,9 @@ const errors: Record<string, [string, string]> = {
   duplicate: ["Slug atau SKU sudah digunakan.", "The slug or SKU already exists."],
   constraint: ["Periksa stok yang sedang ditahan dan nilai yang dimasukkan.", "Check reserved stock and the values entered."],
   incomplete_translation: ["Lengkapi foto dan konten wajib di kedua bahasa sebelum menerbitkan.", "Complete the required image and content in both languages before publishing."],
+  recovery_expired: ["Sesi pemulihan tidak berlaku. Minta tautan baru.", "The recovery session has expired. Request a new link."],
+  same_password: ["Gunakan kata sandi yang berbeda dari kata sandi sebelumnya.", "Choose a password different from your previous password."],
+  password_update_failed: ["Kata sandi belum bisa disimpan. Periksa kata sandi atau minta tautan baru.", "Your password could not be saved. Check it or request a new link."],
   service_unavailable: ["Layanan sementara belum tersedia. Coba lagi.", "The service is currently unavailable. Try again."],
 };
 

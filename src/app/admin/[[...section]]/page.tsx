@@ -66,7 +66,12 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)))) notFound();
   if (!configured()) return <Page title="Dashboard"><p>Layanan admin belum dikonfigurasi.</p></Page>;
   const user = await currentAdminUser();
-  if (!user) return <Page title="Masuk ke dashboard" narrow><AccountForm locale="id" admin next="/admin" /></Page>;
+  if (!user) {
+    const startRecovery = (await searchParams).recover === "1";
+    return <Page title="Masuk ke dashboard" narrow>
+      <AccountForm key={String(startRecovery)} locale="id" admin next="/admin" startRecovery={startRecovery} />
+    </Page>;
+  }
   if (!isAdmin(user)) return <Page title="Akses admin diperlukan" narrow><Logout locale="id" next="/admin" /></Page>;
 
   const db = backend();

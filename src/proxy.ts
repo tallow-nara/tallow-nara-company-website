@@ -1,9 +1,20 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { findRecoveryFlow } from "./lib/commerce/recovery-flow";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const params = request.nextUrl.searchParams;
+  if (pathname === "/" && (params.has("code") || params.has("error") || params.has("error_code")) &&
+      (request.cookies.has("tallownara-recovery-request") || findRecoveryFlow(request.cookies, params.get("sb_flow_id")))) {
+    const callback = request.nextUrl.clone();
+    callback.pathname = "/reset-password/confirm";
+    const redirect = NextResponse.redirect(callback);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    redirect.headers.set("Referrer-Policy", "no-referrer");
+    return redirect;
+  }
   request.headers.set("x-tallownara-language", /^\/en(?:\/|$)/.test(pathname) ? "en" : "id");
   request.headers.set("x-tallownara-shell", /^\/admin(?:\/|$)/.test(pathname) ? "admin" : "store");
   let response = NextResponse.next({ request });
