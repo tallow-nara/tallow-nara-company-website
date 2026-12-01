@@ -7,6 +7,10 @@ import Link from "next/link";
 import { ApiError, api, errorLabel, localPath, money, paymentLabel } from "../../lib/commerce/ui";
 import { pendingCheckout } from "../../lib/commerce/validation";
 import { Field, Notice } from "./Fields";
+import { AdminField, AdminNotice } from "@/components/admin/admin-controls";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import styles from "./Commerce.module.css";
 
 const cartKey = "tallownara-cart";
@@ -152,7 +156,8 @@ export function Cart({ catalog, locale }: CartPageProps) {
   </div>;
 }
 
-export function DestinationSearch({ locale, onSelect, selected }: {
+export function DestinationSearch({ locale, onSelect, selected, admin = false }: {
+  admin?: boolean;
   locale: Locale;
   onSelect: (destination: Destination) => void;
   selected: Pick<Destination, "id" | "label"> | null;
@@ -175,23 +180,28 @@ export function DestinationSearch({ locale, onSelect, selected }: {
       setBusy(false);
     }
   }
+  const FormField = admin ? AdminField : Field;
+  const FormInput = admin ? Input : "input";
+  const FormNotice = admin ? AdminNotice : Notice;
+  const Action = admin ? Button : "button";
+  const Selected = admin ? Badge : "p";
   return <div className={styles.stack}>
     <form className={styles.form} onSubmit={search}>
-      <Field label={en ? "District, town, or postal code" : "Kecamatan, kota, atau kode pos"}>
-        <input value={query} onChange={(event) => { setQuery(event.target.value); setResults(null); }}
+      <FormField label={en ? "District, town, or postal code" : "Kecamatan, kota, atau kode pos"}>
+        <FormInput value={query} onChange={(event) => { setQuery(event.target.value); setResults(null); }}
           minLength={3} maxLength={100} required disabled={busy} />
-      </Field>
-      <div><button type="submit" className="button button-secondary" disabled={busy}>
+      </FormField>
+      <div><Action type="submit" {...(admin ? { variant: "outline" as const } : { className: "button button-secondary" })} disabled={busy}>
         {busy ? (en ? "Searching…" : "Mencari…") : (en ? "Find destination" : "Cari lokasi")}
-      </button></div>
+      </Action></div>
     </form>
-    <Notice>{error}</Notice>
+    <FormNotice>{error}</FormNotice>
     {results && <div className={styles.stack}>
       {results.length === 0 && <p role="status">{en ? "No matching locations." : "Lokasi tidak ditemukan."}</p>}
-      {results.map((item) => <button type="button" key={item.id} className="text-link"
-        aria-pressed={selected?.id === item.id} onClick={() => { onSelect(item); setResults(null); }}>{item.label}</button>)}
+      {results.map((item) => <Action type="button" key={item.id} {...(admin ? { variant: "outline" as const, className: "h-auto justify-start whitespace-normal text-left" } : { className: "text-link" })}
+        aria-pressed={selected?.id === item.id} onClick={() => { onSelect(item); setResults(null); }}>{item.label}</Action>)}
     </div>}
-    {selected && <p className={styles.badge}>{selected.label}</p>}
+    {selected && <Selected {...(admin ? { variant: "secondary" as const } : { className: styles.badge })}>{selected.label}</Selected>}
   </div>;
 }
 
