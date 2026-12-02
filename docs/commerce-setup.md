@@ -10,6 +10,8 @@
 6. Di `/admin/products`, periksa terjemahan dan foto. Masukkan varian, SKU unik, harga, stok fisik, dan berat kirim yang diukur dalam gram. Centang **Aktif untuk dibeli** setelah pesanan uji berhasil. Tanpa konfigurasi Supabase, katalog situs memakai data lokal dan checkout tampil sebagai layanan yang belum tersedia.
 7. Uji tarif, pembayaran dan pengiriman di lingkungan pengujian sebelum membuka checkout produksi. Dashboard memulai dari antrean **Menunggu verifikasi**. Cocokkan nominal dengan transaksi masuk, periksa riwayat sebelum meminta bukti ulang, lalu masukkan resi ketika pesanan dikirim. Pembeli memantau semua status lewat **Pesanan Saya**.
 
+Pencarian lokasi dan perhitungan tarif menggunakan API Shipping Cost RajaOngkir metode direct search. Pada pengaturan toko, pilih lokasi asal dari hasil pencarian RajaOngkir dan masukkan kode kurir yang didukung akun. Pembeli memilih lokasi tujuan dari hasil pencarian yang sama; berat dihitung dari varian dan jumlah produk. Kunci `RAJAONGKIR_API_KEY` hanya digunakan di server. Perubahan variabel Vercel memerlukan deployment baru sebelum berlaku.
+
 ## Verifikasi lokal
 
 Jalankan `npm run typecheck`, `npm run lint`, `npm test`, dan `npm run build`. Jalankan aplikasi pada port 3005 lalu gunakan `npm run test:routes` untuk memeriksa rute publik. Untuk pengujian database, gunakan proyek atau instance lokal terpisah dengan kedua migrasi. Jalankan `supabase/tests/order_flow.sql` menggunakan `psql -v ON_ERROR_STOP=1 -f supabase/tests/order_flow.sql` terhadap database tersebut. Skrip pengujian memutar balik perubahan data dalam transaksi.

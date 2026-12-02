@@ -33,7 +33,7 @@ async function shippingRequest(path: string, options: RequestInit | undefined, e
     });
     const { data, meta } = providerResponse.parse(await response.json());
     if ([400, 404].includes(Number(meta?.code ?? response.status)) && emptyMessage.test(meta?.message ?? "")) return [];
-    if (!response.ok || !Array.isArray(data)) throw new Error();
+    if (!response.ok || (meta?.code != null && Number(meta.code) !== 200) || !Array.isArray(data)) throw new Error();
     return data;
   } catch {
     throw new ShopError("shipping_unavailable", 503);
