@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { catalog } from "../../../lib/commerce/catalog";
-import { BuyProduct } from "../../../components/commerce/Cart";
+import { BuyProduct } from "../../../components/commerce/BuyProduct";
 import { whatsappUrl } from "../../../data/site";
 import { pageMetadata } from "../../../lib/seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
@@ -50,6 +50,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <span className={styles.badge}>BPOM {product.bpom}</span>
               )}
             </div>
+            <div id="beli-produk"><BuyProduct product={product} locale="id" /></div>
             {product.benefits && product.benefits.length > 0 && <ul className={styles.benefits}>
               {product.benefits.map((item) => (
                 <li key={item}>
@@ -58,13 +59,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 </li>
               ))}
             </ul>}
-            <div id="beli-produk"><BuyProduct product={product} locale="id" /></div>
             <div className={styles.buyLinks}>
               <a
                 href={whatsappUrl(product.name)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button"
+                className="text-link"
               >
                 <Icon name="whatsapp" size={19} />
                 Tanya di WhatsApp
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 href={product.shopee}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button button-secondary"
+                className="text-link"
               >
                 <Icon name="bag" size={19} />
                 Lihat di Shopee

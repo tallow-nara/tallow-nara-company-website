@@ -5,6 +5,10 @@ import type { Locale } from "../../lib/commerce/types";
 import { useState } from "react";
 import { api, errorLabel } from "../../lib/commerce/ui";
 import { Field, Notice } from "./Fields";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import styles from "./Commerce.module.css";
 
 type AuthMode = "login" | "register" | "verify" | "reset";
@@ -97,53 +101,53 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
     reset: en ? "Send reset link" : "Kirim tautan pemulihan",
   };
 
-  return <div className={styles.panel}>
-    {!admin && mode !== "verify" && mode !== "reset" && <div className={styles.row}>
-      {(["login", "register"] as const).map((value) => <button type="button" key={value}
-        className={mode === value ? "button" : "button button-secondary"}
-        aria-pressed={mode === value} disabled={busy} onClick={() => switchMode(value)}>{submitLabel[value]}</button>)}
+  return <Card className={styles.panel}>
+    {!admin && mode !== "verify" && mode !== "reset" && <div className={styles.authModes}>
+      {(["login", "register"] as const).map((value) => <Button type="button" key={value}
+        variant={mode === value ? "default" : "outline"}
+        aria-pressed={mode === value} disabled={busy} onClick={() => switchMode(value)}>{submitLabel[value]}</Button>)}
     </div>}
     <form className={styles.form + " " + styles.actions} onSubmit={submit} key={mode}>
       {!admin && mode !== "verify" && mode !== "reset" && <Field label={en ? "Contact method" : "Metode verifikasi"}>
-        <select value={channel} onChange={(event) => { setChannel(event.target.value === "whatsapp" ? "whatsapp" : "email"); setIdentifier(""); }}>
+        <NativeSelect disabled={busy} value={channel} onChange={(event) => { setChannel(event.target.value === "whatsapp" ? "whatsapp" : "email"); setIdentifier(""); }}>
           <option value="email">Email</option><option value="whatsapp">WhatsApp</option>
-        </select>
+        </NativeSelect>
       </Field>}
       {mode === "verify" ? <>
         <p>{identifier}</p>
         <Field label={en ? "Six-digit verification code" : "Kode verifikasi enam digit"}>
-          <input name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
+          <Input name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
         </Field>
       </> : <>
         <Field label={channel === "email" ? "Email" : en ? "WhatsApp number" : "Nomor WhatsApp"}>
-          <input type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"}
+          <Input type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"}
             value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
         </Field>
         {mode !== "reset" && <Field label={en ? "Password" : "Kata sandi"}>
-          <input name="password" type="password" minLength={mode === "register" ? 8 : undefined}
+          <Input name="password" type="password" minLength={mode === "register" ? 8 : undefined}
             maxLength={72} autoComplete={mode === "register" ? "new-password" : "current-password"} required />
         </Field>}
       </>}
       <Notice>{error}</Notice>
       {message && <p role="status">{message}</p>}
       <div className={styles.row}>
-        <button className="button" disabled={busy}>{submitLabel[mode]}</button>
+        <Button type="submit" disabled={busy}>{submitLabel[mode]}</Button>
         {admin && mode === "login" && <button type="button" className="text-link" disabled={busy} onClick={() => switchMode("reset")}>
           {en ? "Forgot your password?" : "Lupa kata sandi?"}
         </button>}
-        {mode === "reset" && <button type="button" className="text-link" disabled={busy} onClick={() => switchMode("login")}>
+        {mode === "reset" && <Button type="button" variant="link" disabled={busy} onClick={() => switchMode("login")}>
           {submitLabel.login}
-        </button>}
+        </Button>}
         {mode === "verify" && <>
-          <button type="button" className="button button-secondary" onClick={resend} disabled={busy}>{channel === "email" ? (en ? "Resend confirmation email" : "Kirim ulang email konfirmasi") :
-            (en ? "Request another code" : "Minta kode baru")}</button>
-          <button type="button" className="text-link" onClick={() => switchMode("login")} disabled={busy}>{submitLabel.login}</button>
+          <Button type="button" variant="outline" onClick={resend} disabled={busy}>{channel === "email" ? (en ? "Resend confirmation email" : "Kirim ulang email konfirmasi") :
+            (en ? "Request another code" : "Minta kode baru")}</Button>
+          <Button type="button" variant="link" onClick={() => switchMode("login")} disabled={busy}>{submitLabel.login}</Button>
         </>}
-        {verificationNeeded && <button className="button button-secondary" type="button" onClick={() => {
+        {verificationNeeded && <Button variant="outline" type="button" onClick={() => {
           switchMode("verify");
           setMessage(verificationMessage);
-        }}>{submitLabel.verify}</button>}
+        }}>{submitLabel.verify}</Button>}
       </div>
     </form>
-  </div>;
+  </Card>;
 }

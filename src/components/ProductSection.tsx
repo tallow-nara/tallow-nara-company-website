@@ -16,20 +16,9 @@ export default function ProductSection({ relatedTo, products, locale = "id" }: {
     <section className="section container" aria-labelledby="collection-title">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">
-            {relatedTo ? (en ? "COMPLETE YOUR ROUTINE" : "LENGKAPI RUTINITASMU") : (en ? "MEET TALLOWNARA" : "KENALAN DENGAN TALLOWNARA")}
-          </span>
-          <h2 id="collection-title">
-            {relatedTo ? (
-              en ? "More to explore." : "Masih ada kebaikan lainnya."
-            ) : (
-              <>
-                {en ? "Our collection." : "Produk pilihan."}
-                <br className={styles.mobileBreak} /> {en ? "Made for " : "Banyak cerita "}
-                <em>{en ? "everyday care." : "kebaikan."}</em>
-              </>
-            )}
-          </h2>
+          <h2 id="collection-title">{relatedTo
+            ? (en ? "Explore other products" : "Jelajahi produk lainnya")
+            : (en ? "Our " : "Koleksi ")}{!relatedTo && <em>{en ? "collection" : "Tallownara"}</em>}</h2>
         </div>
         <Link href={localPath(locale, "/shop")} className="text-link">
           {en ? "See all products" : "Lihat semua produk"}
@@ -37,8 +26,8 @@ export default function ProductSection({ relatedTo, products, locale = "id" }: {
         </Link>
       </div>
       <div className={`${styles.grid} ${relatedTo ? styles.related : ""}`}>
-        {list.map((product, index) => (
-          <ProductCard key={product.id} product={product} index={index} locale={locale} />
+        {list.map((product) => (
+          <ProductCard key={product.id} product={product} locale={locale} />
         ))}
       </div>
     </section>

@@ -3,6 +3,8 @@ import type { Locale } from "../lib/commerce/types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { useCart } from "../lib/commerce/cart-client";
+import { Button } from "./ui/button";
 import { site } from "../data/site";
 import { localPath, navigationFor } from "../lib/commerce/ui";
 import Icon from "./Icon";
@@ -11,6 +13,9 @@ import styles from "./Shell.module.css";
 export default function Navbar({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const navigation = navigationFor(locale);
+  const cartPath = localPath(locale, "/cart");
+  const { items } = useCart();
+  const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const pathname = usePathname();
   const originalPath = en ? pathname.replace(/^\/en(?=\/|$)/, "") || "/" : pathname;
   const alternatePath = originalPath.startsWith("/admin") ? "/en" : localPath(en ? "id" : "en", originalPath);
@@ -50,7 +55,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
             </span>
           </Link>
           <nav aria-label={en ? "Main navigation" : "Navigasi utama"} className={styles.desktopNav}>
-            {navigation.map((item) => (
+            {navigation.filter((item) => item.href !== cartPath).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -60,20 +65,22 @@ export default function Navbar({ locale }: { locale: Locale }) {
               </Link>
             ))}
           </nav>
-          <a href={alternatePath} className={styles.language} hrefLang={en ? "id" : "en"}
-            lang={en ? "id" : "en"}>{en ? "ID" : "EN"}<span className="visually-hidden">
-              {en ? " Bahasa Indonesia" : " English"}
-            </span></a>
-          <button
-            ref={toggleRef}
-            className={styles.menuToggle}
-            aria-expanded={open}
-            aria-controls="mobile-navigation"
-            aria-label={open ? (en ? "Close menu" : "Tutup menu") : (en ? "Open menu" : "Buka menu")}
-            onClick={() => setOpen(!open)}
-          >
-            <Icon name={open ? "close" : "menu"} size={24} />
-          </button>
+          <div className={styles.utilities}>
+            <a href={alternatePath} className={styles.language} hrefLang={en ? "id" : "en"} lang={en ? "id" : "en"}>
+              {en ? "ID" : "EN"}<span className="visually-hidden">{en ? " Bahasa Indonesia" : " English"}</span></a>
+            <Button asChild variant="outline" className={styles.cartButton}>
+              <Link href={cartPath} onClick={() => setOpen(false)} aria-current={isCurrent(cartPath) ? "page" : undefined}
+                aria-label={(en ? "Cart, " : "Keranjang, ") + cartCount + (en ? " items" : " produk")}>
+                <Icon name="bag" size={17} /><span>{en ? "Cart" : "Keranjang"}</span><b>{cartCount}</b>
+              </Link>
+            </Button>
+            <Button type="button" variant="ghost" ref={toggleRef} className={styles.menuToggle}
+              aria-expanded={open} aria-controls="mobile-navigation"
+              aria-label={open ? (en ? "Close menu" : "Tutup menu") : (en ? "Open menu" : "Buka menu")}
+              onClick={() => setOpen(!open)}>
+              <Icon name={open ? "close" : "menu"} size={24} />
+            </Button>
+          </div>
         </div>
         <nav
           id="mobile-navigation"
@@ -81,7 +88,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
           className={styles.mobileNav}
           hidden={!open}
         >
-          {navigation.map((item) => (
+          {navigation.filter((item) => item.href !== cartPath).map((item) => (
             <Link
               key={item.href}
               href={item.href}

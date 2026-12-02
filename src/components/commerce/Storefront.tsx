@@ -21,7 +21,10 @@ import Faq from "../Faq";
 import ProductGallery from "../ProductGallery";
 import ProductCatalog from "../ProductCatalog";
 import AccountForm from "./AccountForm";
-import { BuyProduct, Cart, Checkout } from "./Cart";
+import { Cart } from "./Cart";
+import { BuyProduct } from "./BuyProduct";
+import Checkout from "./Checkout";
+import { Button } from "../ui/button";
 import { Logout, OrderDetail } from "./Order";
 import { Page } from "./Fields";
 import styles from "./Commerce.module.css";
@@ -143,7 +146,7 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
 
   if (section === "articles") return <Articles locale={locale} slug={second} />;
 
-  if (section === "cart" && !second) return <Page title={en ? "Cart" : "Keranjang"} narrow>
+  if (section === "cart" && !second) return <Page title={en ? "Shopping cart" : "Keranjang belanja"}>
     <Cart locale={locale} catalog={await catalog(locale)} />
   </Page>;
 
@@ -166,8 +169,14 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
       const next = typeof query?.next === "string" && (
         query.next === checkout || query.next.startsWith(account + "/orders/")
       ) ? query.next : account;
-      return <Page title={en ? "Sign in or create an account" : "Masuk atau daftar akun"} narrow>
+      const fromCheckout = next === checkout;
+      return <Page title={fromCheckout ? (en ? "Sign in to checkout" : "Masuk untuk checkout")
+        : (en ? "Sign in or create an account" : "Masuk atau daftar akun")} narrow>
+        {fromCheckout && <p className={styles.accountIntro}>{en
+          ? "Your products are saved in this browser. Sign in or create an account to arrange delivery and track your order."
+          : "Produk Anda tersimpan di keranjang browser ini. Masuk atau daftar untuk mengatur pengiriman dan memantau pesanan."}</p>}
         <AccountForm locale={locale} next={next} />
+        {fromCheckout && <Button asChild variant="link"><Link href={localPath(locale, "/cart")}>{en ? "Back to cart" : "Kembali ke keranjang"}</Link></Button>}
       </Page>;
     }
     if (section === "checkout") return <Page title="Checkout">
@@ -196,7 +205,7 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
           <p>{product.description}</p>
           {product.bpom && <p className={styles.badge}>BPOM {product.bpom}</p>}
           {product.benefits && product.benefits.length > 0 && <ul>{product.benefits.map((item) => <li key={item}>{item}</li>)}</ul>}
-          <BuyProduct product={product} locale={locale} />
+          <div id="beli-produk"><BuyProduct product={product} locale={locale} /></div>
           <div className={styles.row}>
             {product.shopee && <a className="text-link" href={product.shopee}>View on Shopee</a>}
             <a href={"https://wa.me/" + site.whatsapp} className="text-link">Ask us on WhatsApp</a>

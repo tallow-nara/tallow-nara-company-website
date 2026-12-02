@@ -40,7 +40,7 @@ export function Logout({ locale, next, admin = false }: { locale: Locale; next: 
     <AdminNotice>{error}</AdminNotice>
   </CardContent></Card>;
   return <div className={styles.stack}>
-    <div><button type="button" className="button button-secondary" onClick={logout} disabled={busy}>{locale === "en" ? "Sign out" : "Keluar"}</button></div>
+    <div><Button type="button" variant="outline" onClick={logout} disabled={busy}>{locale === "en" ? "Sign out" : "Keluar"}</Button></div>
     <Notice>{error}</Notice>
   </div>;
 }
@@ -83,11 +83,11 @@ function ProofUpload({ order, locale }: { order: OrderDetailRow; locale: Locale 
 
   return <form className={styles.form} onSubmit={submit}>
     <Field label={en ? "Payment proof (JPG, PNG or PDF up to 5 MB)" : "Bukti pembayaran (JPG, PNG, atau PDF hingga 5 MB)"}>
-      <input type="file" name="proof" accept="image/jpeg,image/png,application/pdf" required disabled={busy} />
+      <Input type="file" name="proof" accept="image/jpeg,image/png,application/pdf" required disabled={busy} />
     </Field>
     <Notice>{error}</Notice>
-    <div><button className="button" disabled={busy}>{busy ? (en ? "Uploading…" : "Mengunggah…") :
-      (en ? "Upload payment proof" : "Unggah bukti pembayaran")}</button></div>
+    <div><Button type="submit" disabled={busy}>{busy ? (en ? "Uploading…" : "Mengunggah…") :
+      (en ? "Upload payment proof" : "Unggah bukti pembayaran")}</Button></div>
   </form>;
 }
 
@@ -112,7 +112,7 @@ function ProofPreview({ order, proof, locale, admin }: { order: OrderDetailRow; 
     <div className={styles.row}>
       <span>{formatDate(proof.created_at, locale)}</span>
       {admin ? <Button type="button" variant="outline" onClick={view} disabled={busy}>Muat bukti</Button>
-        : <button type="button" className="text-link" onClick={view} disabled={busy}>{en ? "Load proof" : "Muat bukti"}</button>}
+        : <Button type="button" variant="outline" onClick={view} disabled={busy}>{en ? "Load proof" : "Muat bukti"}</Button>}
       {link && (admin
         ? <Button asChild variant="link"><a href={link} target="_blank" rel="noopener noreferrer">Buka file</a></Button>
         : <a href={link} target="_blank" rel="noopener noreferrer" className="text-link">{en ? "Open file" : "Buka file"}</a>)}
@@ -176,14 +176,14 @@ export function OrderDetail({ order, locale, admin = false }: { order: OrderDeta
   const payment = order.payment;
   const Panel = admin ? Card : "section";
   const PanelContent = admin ? CardContent : "div";
-  const Status = admin ? Badge : "p";
   return <div className={styles.stack}>
     {!admin && <div><Link className="text-link" href={localPath(locale, "/account")}>{en ? "Back to my orders" : "Kembali ke Pesanan Saya"}</Link></div>}
-    <div className={admin ? "admin-order-detail" : styles.grid}>
+    <div className={admin ? "admin-order-detail" : styles.purchaseGrid}>
       <Panel className={admin ? "admin-detail-card" : styles.panel}><PanelContent className={styles.stack}>
         <h2>{admin && <span className="admin-icon"><CreditCard size={18} aria-hidden /></span>}{en ? "Payment" : "Pembayaran"}</h2>
-        <div>{admin ? <OrderBadge state={state} /> : <p className={styles.badge}>{statusLabel(state, locale)}</p>}</div>
-        <p>{paymentLabel(payment.method, locale)} · <strong>{money(order.total, locale)}</strong></p>
+        <div>{admin ? <OrderBadge state={state} /> : <Badge variant="secondary" className={styles.badge}>{statusLabel(state, locale)}</Badge>}</div>
+        <p>{paymentLabel(payment.method, locale)} <strong className={admin ? undefined : styles.payAmount}>{money(order.total, locale)}</strong></p>
+        {!admin && state === "in_review" && <p>{en ? "Your proof has been received. The store will verify your payment." : "Bukti pembayaran sudah diterima. Toko akan memeriksa pembayaran Anda."}</p>}
         {order.review_reason && <div><strong>{en ? "Reason for requesting new proof" : "Alasan permintaan bukti ulang"}</strong><p>{order.review_reason}</p></div>}
         {due && !expired && <>
           <p>{en ? "Upload deadline" : "Batas unggah"} · <time dateTime={order.expires_at}>{formatDate(order.expires_at, locale)}</time></p>
@@ -192,9 +192,13 @@ export function OrderDetail({ order, locale, admin = false }: { order: OrderDeta
             <strong>{payment.merchant}</strong>
             <Image className={styles.preview} unoptimized width={300} height={300}
               src={payment.image} alt={"QRIS " + payment.merchant} />
-            {admin ? <Button asChild variant="outline" className="w-fit"><a href={payment.image} target="_blank" rel="noopener noreferrer">Buka gambar QRIS</a></Button>
-              : <a className="text-link" href={payment.image} target="_blank" rel="noopener noreferrer">{en ? "Open QRIS image" : "Buka gambar QRIS"}</a>}
-          </div> : <p>{payment.bank} <strong>{payment.number}</strong> · {payment.holder}</p>}
+            <div><Button asChild variant="outline"><a href={payment.image} target="_blank" rel="noopener noreferrer">{en ? "Open QRIS image" : "Buka gambar QRIS"}</a></Button></div>
+          </div> : admin ? <p>{payment.bank} <strong>{payment.number}</strong> · {payment.holder}</p> :
+            <dl className={styles.bankDetails}>
+              <div><dt>Bank</dt><dd>{payment.bank}</dd></div>
+              <div><dt>{en ? "Account number" : "Nomor rekening"}</dt><dd>{payment.number}</dd></div>
+              <div><dt>{en ? "Account holder" : "Atas nama"}</dt><dd>{payment.holder}</dd></div>
+            </dl>}
           {!admin && <ProofUpload order={order} locale={locale} />}
         </>}
         {expired && !admin && <p>{en ? "Already paid? Contact the store with your order number." : "Sudah membayar? Hubungi toko dengan nomor pesanan Anda."}{" "}
@@ -209,18 +213,18 @@ export function OrderDetail({ order, locale, admin = false }: { order: OrderDeta
       <Panel className={admin ? "admin-detail-card" : styles.panel}><PanelContent className={styles.stack}>
         <h2>{admin && <span className="admin-icon"><ClipboardList size={18} aria-hidden /></span>}{en ? "Order summary" : "Ringkasan pesanan"}</h2>
         {!admin && <p><time dateTime={order.created_at}>{formatDate(order.created_at, locale)}</time></p>}
-        {order.lines.map((line) => <div className={admin ? "order-line" : styles.row} key={line.id}>
+        {order.lines.map((line) => <div className={admin ? "order-line" : styles.orderLine} key={line.id}>
           <span>{line.name} · {line.label} × {line.quantity}</span><strong>{money(line.price * line.quantity, locale)}</strong>
         </div>)}
-        <p>{en ? "Shipping" : "Ongkir"} · {money(shipping.cost, locale)}</p>
-        {admin && <div className="order-line grand-total"><span>Total pesanan</span><strong>{money(order.total, locale)}</strong></div>}
+        <div className={admin ? "order-line" : styles.orderLine}><span>{en ? "Shipping" : "Ongkir"}</span><strong>{money(shipping.cost, locale)}</strong></div>
+        <div className={admin ? "order-line grand-total" : styles.orderTotal}><strong>{en ? "Order total" : "Total pesanan"}</strong><strong>{money(order.total, locale)}</strong></div>
         {admin ? <Separator /> : <hr className={styles.divider} />}
         <h3>{admin && <Truck size={17} aria-hidden />}{en ? "Delivery" : "Pengiriman"}</h3>
         <p>{shipping.courier.toUpperCase()} {shipping.service}{shipping.etd && " · " + shipping.etd}</p>
         <p>{order.recipient.name} · {order.recipient.phone}</p>
         <p>{order.recipient.address}<br />{shipping.destination.label}</p>
         {order.recipient.note && <p>{order.recipient.note}</p>}
-        {order.tracking && <Status {...(admin ? { variant: "secondary" as const, className: "h-auto whitespace-normal" } : { className: styles.badge })}>{en ? "Tracking number" : "Nomor resi"} · {order.tracking.courier} {order.tracking.number}</Status>}
+        {order.tracking && <Badge {...(admin ? { variant: "secondary" as const, className: "h-auto whitespace-normal" } : { className: styles.badge })}>{en ? "Tracking number" : "Nomor resi"} · {order.tracking.courier} {order.tracking.number}</Badge>}
         {admin && order.order_events.length > 0 && <AdminDisclosure title="Riwayat keputusan">
           <ul className="order-events">{[...order.order_events].sort((a, b) => b.id - a.id).map((entry) => <li key={entry.id}>
             {formatDate(entry.created_at, locale)} · {{

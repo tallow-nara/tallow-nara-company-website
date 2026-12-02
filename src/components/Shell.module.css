@@ -320,3 +320,18 @@
 @media (min-width: 901px) {
   .language { margin-left: 0; }
 }
+
+.utilities { display: flex; gap: 10px; align-items: center; }
+.utilities .language { font-size: 12px; margin: 0; }
+.utilities .cartButton { gap: 8px; font-size: 12px; padding: 8px 14px; }
+.cartButton b { background: var(--ink); color: var(--cream); border-radius: 16px; min-width: 19px; padding: 1px 5px; font-size: 11px; }
+.utilities .menuToggle { display: none; }
+@media (max-width: 900px) {
+  .utilities .menuToggle { display: inline-flex; padding: 0; min-width: 40px; }
+  .utilities .cartButton > span { display: none; }
+  .utilities { gap: 4px; }
+}
+@media (max-width: 390px) {
+  .headerInner { gap: 4px; }
+  .utilities .cartButton { padding-inline: 8px; }
+}

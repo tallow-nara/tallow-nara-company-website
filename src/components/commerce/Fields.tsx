@@ -1,12 +1,20 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { cloneElement, useId } from "react";
+import { Label } from "@/components/ui/label";
+import { Alert } from "@/components/ui/alert";
 import styles from "./Commerce.module.css";
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className={styles.field}><span>{label}</span>{children}</label>;
+export function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
+  const generated = useId();
+  const id = children.props.id ?? generated;
+  return <div className={styles.field}>
+    <Label htmlFor={id}>{label}</Label>
+    {cloneElement(children, { id })}
+  </div>;
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return children ? <p className={styles.notice} role="alert">{children}</p> : null;
+  return children ? <Alert variant="destructive" className={styles.notice}>{children}</Alert> : null;
 }
 
 export function Page({ title, children, narrow = false }: { title: string; children: ReactNode; narrow?: boolean }) {

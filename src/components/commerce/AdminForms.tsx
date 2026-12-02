@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { DestinationSearch } from "./Cart";
+import { DestinationSearch } from "./DestinationSearch";
 import styles from "./Commerce.module.css";
 
 function SaveButtons({ busy, publishing }: { busy: boolean; publishing?: boolean }) {

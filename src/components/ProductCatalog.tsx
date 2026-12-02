@@ -1,6 +1,7 @@
 "use client";
 import type { CatalogProduct, Locale } from "../lib/commerce/types";
 import { useState } from "react";
+import { Button } from "./ui/button";
 import ProductCard from "./ProductCard";
 import styles from "./Products.module.css";
 
@@ -15,16 +16,16 @@ export default function ProductCatalog({ products, locale = "id" }: { products: 
       <div className={styles.filterRow}>
         <div role="group" aria-label={en ? "Product categories" : "Filter kategori produk"} className={styles.filters}>
           {categories.map((item) => (
-            <button key={item} onClick={() => setCategory(item)} aria-pressed={item === category} aria-controls="product-results">
+            <Button variant="outline" type="button" key={item} onClick={() => setCategory(item)} aria-pressed={item === category} aria-controls="product-results">
               {item || (en ? "All" : "Semua")}
               <span>{item ? products.filter((product) => product.category === item).length : products.length}</span>
-            </button>
+            </Button>
           ))}
         </div>
-        <p aria-live="polite">{filtered.length} {en ? "products" : "produk untuk dijelajahi"}</p>
+        <p aria-live="polite">{filtered.length} {en ? "products" : "produk"}</p>
       </div>
       <div id="product-results" className={styles.grid}>
-        {filtered.map((product) => <ProductCard key={product.id} product={product} index={products.indexOf(product)} locale={locale} />)}
+        {filtered.map((product) => <ProductCard key={product.id} product={product} locale={locale} />)}
       </div>
     </section>
   );
