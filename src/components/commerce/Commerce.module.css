@@ -44,6 +44,12 @@
 .form fieldset { border: 0; padding: 0; min-width: 0; margin: 0; }
 .form legend { font-weight: 800; }
 .form input[type="radio"], .form input[type="checkbox"] { accent-color: #3c5844; }
+.form .shippingOptions { display: grid; gap: 0.55rem; }
+.shippingOptions legend { margin-bottom: 0.5rem; }
+.shippingOption { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem; border: 1px solid #d9d8cc; border-radius: 0.65rem; cursor: pointer; }
+.shippingOption:has(input:checked) { border-color: #3c5844; background: #eef3e9; }
+.shippingOption > span { flex: 1; }
+.shippingEta { display: block; color: #4f5b4f; font-size: 0.875rem; margin-top: 0.2rem; }
 .form button:disabled, .row button:disabled { cursor: not-allowed; opacity: 0.65; }
 .form .row button, .row a { max-width: 100%; }
 .table { width: 100%; border-collapse: collapse; }

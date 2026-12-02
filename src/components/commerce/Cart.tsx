@@ -221,7 +221,7 @@ export function Checkout({ catalog, locale, phone = "" }: CartPageProps & { phon
 
   function displayQuote(data: Quote, cartFingerprint: string, destinationId: number) {
     setQuote({ ...data, fingerprint: cartFingerprint, destination: destinationId });
-    setRateId("");
+    setRateId(data.options[0]?.id ?? "");
     setMethod((previous) => previous && data.methods.includes(previous) ? previous : "");
   }
 
@@ -229,6 +229,7 @@ export function Checkout({ catalog, locale, phone = "" }: CartPageProps & { phon
     if (!destination) return;
     setBusy(true);
     setError("");
+    setQuote(null);
     try {
       displayQuote(await api<Quote>("shipping/quote", { items: cart, destination: destination.id }), fingerprint, destination.id);
     } catch (failure) {
@@ -286,9 +287,22 @@ export function Checkout({ catalog, locale, phone = "" }: CartPageProps & { phon
         setDestination(item); setQuote(null); setError("");
       }} />
       <div><button type="button" className="button button-secondary" onClick={review} disabled={!destination || busy}>
-        {en ? "Calculate shipping" : "Hitung ongkir"}
+        {busy ? (en ? "Calculating…" : "Menghitung…") : (en ? "Calculate shipping" : "Hitung ongkir")}
       </button></div>
       <form className={styles.form} onSubmit={submit}>
+        {currentQuote && <fieldset className={styles.shippingOptions}>
+          <legend>{en ? "Choose a courier service" : "Pilih layanan kurir"}</legend>
+          {currentQuote.options.length === 0
+            ? <Notice>{en ? "No service is available for this destination." : "Layanan kurir tidak tersedia untuk tujuan ini."}</Notice>
+            : currentQuote.options.map((option) => <label key={option.id} className={styles.shippingOption}>
+              <input type="radio" name="shipping_rate" value={option.id} checked={rateId === option.id}
+                onChange={() => setRateId(option.id)} />
+              <span><strong>{option.courier.toUpperCase()} {option.service}</strong>
+                {option.etd && <span className={styles.shippingEta}>{en ? "Estimated delivery" : "Estimasi pengiriman"}: {option.etd}</span>}
+              </span>
+              <strong>{money(option.cost, locale)}</strong>
+            </label>)}
+        </fieldset>}
         <h2>{en ? "Recipient" : "Penerima"}</h2>
         <Field label={en ? "Full name" : "Nama lengkap"}><input name="name" autoComplete="shipping name" maxLength={100} required /></Field>
         <Field label={en ? "Phone number" : "Nomor telepon"}><input type="tel" name="phone" defaultValue={phone}
@@ -296,15 +310,6 @@ export function Checkout({ catalog, locale, phone = "" }: CartPageProps & { phon
         <Field label={en ? "Full street address" : "Alamat lengkap"}><textarea name="address" autoComplete="shipping street-address" maxLength={500} required /></Field>
         <Field label={en ? "Delivery notes (optional)" : "Catatan pengiriman (opsional)"}><input name="note" maxLength={250} /></Field>
         {currentQuote && <>
-          <Field label={en ? "Courier service" : "Layanan kurir"}>
-            <select value={rateId} onChange={(event) => setRateId(event.target.value)} required>
-              <option value="">{en ? "Choose a courier service" : "Pilih layanan kurir"}</option>
-              {currentQuote.options.map((option) => <option key={option.id} value={option.id}>
-                {option.courier.toUpperCase()} {option.service} · {money(option.cost, locale)} {option.etd ? " · " + option.etd : ""}
-              </option>)}
-            </select>
-          </Field>
-          {currentQuote.options.length === 0 && <Notice>{en ? "No service is available for this destination." : "Layanan kurir tidak tersedia untuk tujuan ini."}</Notice>}
           <Field label={en ? "Payment method" : "Metode pembayaran"}>
             <select value={method} onChange={(event) => setMethod(currentQuote.methods.find((method) => method === event.target.value) ?? "")} required>
               <option value="">{en ? "Choose a payment method" : "Pilih metode pembayaran"}</option>
