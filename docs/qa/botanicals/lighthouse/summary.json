@@ -1,0 +1,41 @@
+[
+  {
+    "path": "/",
+    "runs": 3,
+    "median": {
+      "performance": 90,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3629,
+      "cls": 0,
+      "tbt": 22,
+      "jsBytes": 158395
+    }
+  },
+  {
+    "path": "/shop",
+    "runs": 3,
+    "median": {
+      "performance": 93,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3173,
+      "cls": 0,
+      "tbt": 22,
+      "jsBytes": 160883
+    }
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "runs": 3,
+    "median": {
+      "performance": 93,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3259,
+      "cls": 0,
+      "tbt": 24,
+      "jsBytes": 160883
+    }
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/",
+    "errors": []
+  },
+  {
+    "path": "/shop",
+    "errors": []
+  },
+  {
+    "path": "/about",
+    "errors": []
+  },
+  {
+    "path": "/contact",
+    "errors": []
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "errors": []
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "errors": []
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "errors": []
+  }
+]

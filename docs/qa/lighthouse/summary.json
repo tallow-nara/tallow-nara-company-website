@@ -1,0 +1,93 @@
+[
+  {
+    "path": "/",
+    "runs": 3,
+    "median": {
+      "performance": 92,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3348,
+      "cls": 0,
+      "tbt": 26,
+      "jsBytes": 169735
+    }
+  },
+  {
+    "path": "/shop",
+    "runs": 3,
+    "median": {
+      "performance": 95,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 2950,
+      "cls": 0,
+      "tbt": 21,
+      "jsBytes": 171873
+    }
+  },
+  {
+    "path": "/about",
+    "runs": 3,
+    "median": {
+      "performance": 96,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 2743,
+      "cls": 0,
+      "tbt": 26,
+      "jsBytes": 158657
+    }
+  },
+  {
+    "path": "/contact",
+    "runs": 3,
+    "median": {
+      "performance": 99,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 2109,
+      "cls": 0,
+      "tbt": 41,
+      "jsBytes": 152683
+    }
+  },
+  {
+    "path": "/products/luxury-calendula-tallow-balm",
+    "runs": 3,
+    "median": {
+      "performance": 93,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3183,
+      "cls": 0,
+      "tbt": 22,
+      "jsBytes": 171873
+    }
+  },
+  {
+    "path": "/products/tallow-balm-multifungsi",
+    "runs": 3,
+    "median": {
+      "performance": 93,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3183,
+      "cls": 0,
+      "tbt": 24,
+      "jsBytes": 171873
+    }
+  },
+  {
+    "path": "/products/nourishing-tallow-liquid-soap",
+    "runs": 3,
+    "median": {
+      "performance": 94,
+      "accessibility": 100,
+      "seo": 100,
+      "lcp": 3108,
+      "cls": 0,
+      "tbt": 24,
+      "jsBytes": 171873
+    }
+  }
+]

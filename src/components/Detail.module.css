@@ -1,0 +1,389 @@
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  padding-block: 15px 65px;
+  align-items: start;
+}
+.gallery {
+  position: sticky;
+  top: 30px;
+}
+.galleryStage {
+  height: 570px;
+  position: relative;
+  border-radius: 7px;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.galleryStage::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 1px solid #293f3224;
+  border-radius: 48% 48% 3px 3px;
+  z-index: -1;
+}
+.galleryNote {
+  position: absolute;
+  top: 39px;
+  left: 31px;
+  font-family: var(--display);
+  font-size: 23px;
+  font-style: italic;
+  line-height: 1.3;
+  transform: rotate(-7deg);
+  z-index: 1;
+}
+.galleryBotanical {
+  position: absolute;
+  width: 185px;
+  height: 220px;
+  bottom: 45px;
+  left: 0;
+  transform: rotate(-20deg);
+  z-index: 1;
+}
+.galleryBranch {
+  position: absolute;
+  width: 200px;
+  height: 265px;
+  top: 38px;
+  right: 5px;
+  transform: rotate(15deg);
+  z-index: 0;
+}
+.cutoutImage {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  width: 74%;
+  height: 74%;
+  margin-top: 35px;
+  filter: drop-shadow(8px 13px 9px #293f3220);
+  transform: rotate(-5deg);
+}
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  background: var(--cream);
+}
+.zoomButton {
+  width: 46px;
+  height: 46px;
+  position: absolute;
+  bottom: 17px;
+  right: 17px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  z-index: 3;
+}
+.thumbnails {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 20px;
+}
+.thumbnails button {
+  border: 1px solid transparent;
+  width: 76px;
+  height: 76px;
+  border-radius: 4px;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.thumbnails button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.thumbnails img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.thumbnails p {
+  font-size: 12px;
+  margin-left: 9px;
+}
+.thumbnails p > span {
+  font-size: 10px;
+}
+.info {
+  padding-top: 16px;
+}
+.info h1 {
+  font-size: clamp(39px, 4vw, 58px);
+  line-height: 1.05;
+}
+.intro {
+  font-size: 15px;
+  margin: 24px 0 20px;
+  line-height: 1.85;
+}
+.badges {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-block: 18px;
+}
+.badge {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 6px 11px;
+  font-size: 10px;
+}
+.benefits {
+  list-style: none;
+  padding: 0;
+  margin: 27px 0;
+}
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  margin-block: 13px;
+}
+.benefits svg {
+  flex-shrink: 0;
+}
+.buyLinks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+  margin-top: 24px;
+}
+.buyLinks a {
+  justify-content: space-between;
+  padding-inline: 22px;
+}
+.buyNote {
+  text-align: center;
+  font-size: 11px;
+  margin-top: 13px;
+}
+.detailSection {
+  margin-top: 35px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.detailSection h2 {
+  font-size: 28px;
+}
+.detailSection > p {
+  font-size: 13px;
+  margin-top: 14px;
+  line-height: 1.8;
+}
+.ingredientChips {
+  list-style: none;
+  padding: 0;
+  margin: 19px 0 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ingredientChips li {
+  padding: 7px 13px;
+  background: #eaedde;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+}
+.directions {
+  padding-left: 20px;
+  margin-top: 20px;
+}
+.directions li {
+  padding: 0 0 17px 10px;
+  font-size: 13px;
+}
+.directions li::marker {
+  font-family: var(--display);
+  font-size: 20px;
+}
+.directions h3 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.directions p {
+  font-size: 13px;
+}
+.mobileBuy {
+  display: none;
+}
+.lightbox {
+  padding: 18px;
+  background: var(--cream);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  width: min(920px, 94vw);
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+.lightbox::backdrop {
+  background: #142419bf;
+  backdrop-filter: blur(3px);
+}
+.lightboxHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lightboxHeader button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  border-radius: 50%;
+}
+.lightboxImage {
+  height: min(67dvh, 650px);
+  border-radius: 3px;
+  display: flex;
+  justify-content: center;
+}
+.lightboxImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lightbox > :global(.text-link) {
+  font-size: 12px;
+  margin-top: 9px;
+}
+@media (max-width: 1000px) {
+  .detail {
+    gap: 35px;
+  }
+  .galleryStage {
+    height: 490px;
+  }
+  .galleryNote {
+    font-size: 19px;
+  }
+  .galleryBotanical {
+    width: 155px;
+  }
+  .info h1 {
+    font-size: 42px;
+  }
+}
+@media (max-width: 700px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 27px;
+    padding-top: 5px;
+  }
+  .gallery {
+    position: static;
+  }
+  .galleryStage {
+    height: 420px;
+  }
+  .galleryNote {
+    top: 26px;
+    left: 25px;
+  }
+  .thumbnails button {
+    width: 65px;
+    height: 65px;
+  }
+  .thumbnails {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .thumbnails p > span {
+    display: none;
+  }
+  .info h1 {
+    font-size: 43px;
+    max-width: 460px;
+  }
+  .info {
+    padding-top: 9px;
+  }
+  .intro {
+    font-size: 14px;
+  }
+  .galleryBotanical {
+    width: 150px;
+    height: 170px;
+    bottom: 35px;
+  }
+  .cutoutImage {
+    position: relative;
+    z-index: 1;
+    height: 75%;
+    width: 72%;
+  }
+  .mobileBuy {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: center;
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    border-top: 1px solid var(--line);
+    background: var(--cream);
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px #293f3209;
+  }
+  .mobileBuy > span {
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.2;
+    max-width: 120px;
+  }
+  .mobileBuy :global(.button) {
+    font-size: 12px;
+    padding: 10px 16px;
+    gap: 9px;
+    min-height: 46px;
+  }
+  .detailPage {
+    scroll-padding-bottom: 90px;
+  }
+  .lightbox {
+    padding: 12px;
+  }
+  .lightboxHeader {
+    font-size: 12px;
+  }
+  .lightboxImage {
+    height: 64dvh;
+  }
+}
+
+@media (max-width: 700px) {
+  .galleryBranch {
+    width: 150px;
+    height: 205px;
+    top: 35px;
+    right: 0;
+  }
+}
+
+.buyLinks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.buyLinks a { padding-inline: 0; gap: 6px; font-size: 13px; }
