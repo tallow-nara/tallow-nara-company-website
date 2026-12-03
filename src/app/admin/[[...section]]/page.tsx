@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { AdminTeam } from "@/components/admin/admin-team";
 import { notFound } from "next/navigation";
 import { AdminCollection } from "@/components/admin/admin-collection";
 import { AdminNotice } from "@/components/admin/admin-controls";
@@ -23,10 +25,13 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
   if (!user) {
     const startRecovery = query.recover === "1";
     return <Page title="Masuk ke dashboard" narrow>
-      <AccountForm key={String(startRecovery)} locale="id" admin next="/admin" startRecovery={startRecovery} />
+      <AccountForm key={String(startRecovery)} locale="id" admin next={id ? "/admin/orders/" + id : adminSections[section].href} startRecovery={startRecovery} />
     </Page>;
   }
-  if (!isAdmin(user)) return <Page title="Akses admin diperlukan" narrow><Logout locale="id" next="/admin" admin /></Page>;
+  if (!isAdmin(user)) return <Page title="Akses admin diperlukan" narrow>
+    <p>Sudah mendapat undangan? <Link className="text-link" href="/admin/join">Terima akses admin</Link></p>
+    <Logout locale="id" next="/admin" admin />
+  </Page>;
 
   const db = backend();
   const { label, href } = adminSections[section];
@@ -38,6 +43,7 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
       <OrderDetail order={order} locale="id" admin />
     </AdminPage>;
   }
+  if (section === "team") return <AdminTeam db={db} query={query} />;
   if (section === "orders") return <AdminOrders db={db} query={query} />;
   if (section === "settings") return <AdminPage title={label} description="Atur asal pengiriman, kurir, dan metode pembayaran toko.">
     <SettingsForm settings={await shopSettings(db)} />

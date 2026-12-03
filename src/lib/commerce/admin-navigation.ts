@@ -4,6 +4,7 @@ export const adminSections = {
   achievement: { label: "Pencapaian", href: "/admin/achievement" },
   testimonial: { label: "Testimoni", href: "/admin/testimonial" },
   article: { label: "Artikel", href: "/admin/article" },
+  team: { label: "Tim admin", href: "/admin/team" },
   settings: { label: "Pengaturan toko", href: "/admin/settings" },
 } as const;
 

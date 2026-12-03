@@ -26,6 +26,17 @@ type Reference<Name extends string, Column extends string, Target extends string
   isOneToOne: false;
 };
 
+export type AdminInvitationRow = {
+  id: string;
+  email: string;
+  invited_by: string;
+  created_at: string;
+  expires_at: string;
+  accepted_by: string | null;
+  accepted_at: string | null;
+  closed_at: string | null;
+};
+
 export type ProductRow = {
   id: string;
   slug: string;
@@ -91,6 +102,7 @@ export type AccountOrder = Pick<OrderRow, "id" | "number" | "state" | "total" | 
 export type Database = {
   public: {
     Tables: {
+      shop_admin_invitations: Table<AdminInvitationRow, { closed_at: string }>;
       catalog_products: Table<ProductRow, Omit<ProductRow, "id"> & { id?: string }>;
       catalog_variants: Table<VariantRow, Omit<VariantRow, "id" | "reserved"> & { id?: string }, [
         Reference<"catalog_variants_product_id_fkey", "product_id", "catalog_products">,
@@ -108,6 +120,8 @@ export type Database = {
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
     Functions: {
+      invite_shop_admin: { Args: { p_actor: string; p_email: string }; Returns: undefined };
+      accept_shop_admin_invitation: { Args: { p_user: string }; Returns: undefined };
       place_shop_order: {
         Args: {
           p_buyer: string; p_request: string; p_items: CartItem[]; p_recipient: OrderInput["recipient"];

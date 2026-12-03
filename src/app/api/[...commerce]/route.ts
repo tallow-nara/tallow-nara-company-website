@@ -123,6 +123,14 @@ async function handle(request: Request, { params }: RouteContext<"/api/[...comme
     if (section === "auth" && request.method === "POST") return respond(await authRequest(client, request, param));
     const user = await verifiedUser(client);
     if (!user) throw new ShopError("unauthorized", 401);
+    if (section === "admin-access" && param === "accept" && !action && request.method === "POST") {
+      if (!user.email_confirmed_at) throw new ShopError("admin_invitation_unavailable", 403);
+      value(await backend().rpc("accept_shop_admin_invitation", { p_user: user.id }));
+      // RLS reads the role from the JWT, so fetch the new claim before opening the dashboard.
+      const { error } = await client.auth.refreshSession();
+      if (error) throw new ShopError("unauthorized", 401);
+      return respond({ ok: true });
+    }
     if (section === "admin") {
       if (!isAdmin(user)) throw new ShopError("forbidden", 403);
       return respond(await adminRequest(backend(), user, request, [param, action]));

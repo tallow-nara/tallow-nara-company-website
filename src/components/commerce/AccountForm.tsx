@@ -14,11 +14,12 @@ import styles from "./Commerce.module.css";
 type AuthMode = "login" | "register" | "verify" | "reset";
 type AuthChannel = "email" | "whatsapp";
 
-export default function AccountForm({ locale, next, admin = false, startRecovery = false }: {
+export default function AccountForm({ locale, next, admin = false, startRecovery = false, emailOnly = false }: {
   locale: Locale;
   next: string;
   admin?: boolean;
   startRecovery?: boolean;
+  emailOnly?: boolean;
 }) {
   const en = locale === "en";
   const [mode, setMode] = useState<AuthMode>(admin && startRecovery ? "reset" : "login");
@@ -108,7 +109,7 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
         aria-pressed={mode === value} disabled={busy} onClick={() => switchMode(value)}>{submitLabel[value]}</Button>)}
     </div>}
     <form className={styles.form + " " + styles.actions} onSubmit={submit} key={mode}>
-      {!admin && mode !== "verify" && mode !== "reset" && <Field label={en ? "Contact method" : "Metode verifikasi"}>
+      {!admin && !emailOnly && mode !== "verify" && mode !== "reset" && <Field label={en ? "Contact method" : "Metode verifikasi"}>
         <NativeSelect disabled={busy} value={channel} onChange={(event) => { setChannel(event.target.value === "whatsapp" ? "whatsapp" : "email"); setIdentifier(""); }}>
           <option value="email">Email</option><option value="whatsapp">WhatsApp</option>
         </NativeSelect>

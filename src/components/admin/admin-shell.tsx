@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUpRight, Award, BookOpen, ChevronsUpDown, ClipboardList, Leaf, LogOut, Package, Settings2, Star,
+  ArrowUpRight, Award, BookOpen, ChevronsUpDown, ClipboardList, Leaf, LogOut, Package, Settings2, Star, Users,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -24,12 +24,13 @@ import type { AdminSection } from "@/lib/commerce/admin-navigation";
 import { api, errorLabel } from "@/lib/commerce/ui";
 
 const icons = {
-  orders: ClipboardList, products: Package, achievement: Award, testimonial: Star, article: BookOpen, settings: Settings2,
+  orders: ClipboardList, products: Package, achievement: Award, testimonial: Star, article: BookOpen, settings: Settings2, team: Users,
 };
 
 const groups = [
   { label: "Toko", sections: ["orders", "products", "settings"] },
   { label: "Konten", sections: ["achievement", "testimonial", "article"] },
+  { label: "Akses", sections: ["team"] },
 ] as const;
 
 function AdminAccount({ identity }: { identity: string }) {

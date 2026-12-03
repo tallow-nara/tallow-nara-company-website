@@ -6,6 +6,7 @@ import { ShopError, rates } from "./shipping";
 export function value<T>({ data, error }: { data: T; error: null | { message: string; code?: string } }): T {
   if (!error) return data;
   const known: Record<string, number> = {
+    forbidden: 403, already_admin: 409, invitation_pending: 409, admin_invitation_unavailable: 403,
     quote_changed: 409, stock_unavailable: 409, payment_unavailable: 409,
     proof_closed: 409, state_changed: 409, not_found: 404,
   };

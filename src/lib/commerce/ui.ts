@@ -39,6 +39,11 @@ export function formatDate(value: string, locale: Locale) {
 }
 
 const errors: Record<string, [string, string]> = {
+  already_admin: ["Email ini sudah memiliki akses admin.", "This email already has admin access."],
+  invitation_pending: ["Undangan untuk email ini masih berlaku.", "This email already has a pending invitation."],
+  invitation_changed: ["Undangan sudah ditutup atau kedaluwarsa.", "The invitation is closed or expired."],
+  admin_invitation_unavailable: ["Tidak ada undangan aktif untuk email ini. Periksa akun Anda atau hubungi admin toko.", "There is no active invitation for this email. Check your account or contact a store administrator."],
+  admin_password_invalid: ["Kata sandi admin Anda tidak cocok.", "Your admin password did not match."],
   invalid_input: ["Periksa kembali isian Anda.", "Check the information you entered."],
   invalid_file: ["File bukti tidak valid. Periksa format dan ukurannya.", "Check the file format and size."],
   shipping_unavailable: ["Ongkir gagal dimuat. Coba lagi.", "Shipping rates could not be loaded. Try again."],

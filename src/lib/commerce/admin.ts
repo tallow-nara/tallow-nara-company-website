@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import type { ProductRow, ShopDatabase } from "./database";
 import { z } from "zod";
 import { id, slug, text, uuid, mediaMime, inspectFile } from "./validation";
+import { publicDatabase } from "./supabase";
 import { ShopError } from "./shipping";
 import { value, shopSettings } from "./orders";
 
@@ -86,6 +87,31 @@ export async function adminRequest(db: ShopDatabase, user: User, request: Reques
       return { url: bucket.getPublicUrl(path).data.publicUrl };
     }
     const body = await request.json();
+    if (section === "team" && !param) {
+      const { email, password } = z.strictObject({
+        email: z.string().trim().toLowerCase().pipe(z.email().max(254)), password: z.string().min(1).max(72),
+      }).parse(body);
+      const identity = user.email ? { email: user.email } : { phone: user.phone ?? "" };
+      // Verify with an isolated client so the dashboard session keeps its own cookies.
+      const verifier = publicDatabase();
+      const { data, error } = await verifier.auth.signInWithPassword({ ...identity, password });
+      if (error?.status === 429) throw new ShopError("rate_limited", 429);
+      if (error || data.user?.id !== user.id) throw new ShopError("admin_password_invalid", 403);
+      try {
+        value(await db.rpc("invite_shop_admin", { p_actor: user.id, p_email: email }));
+      } finally {
+        await verifier.auth.signOut({ scope: "local" });
+      }
+      return { ok: true };
+    }
+    if (section === "team" && param === "cancel") {
+      const { id } = z.strictObject({ id: uuid }).parse(body);
+      const now = new Date().toISOString();
+      const invitation = value(await db.from("shop_admin_invitations").update({ closed_at: now })
+        .eq("id", id).is("closed_at", null).gt("expires_at", now).select("id").maybeSingle());
+      if (!invitation) throw new ShopError("invitation_changed", 409);
+      return { ok: true };
+    }
     if (section === "products") {
       const { id: recordId, ...record } = product.parse(body);
       const previous = recordId
