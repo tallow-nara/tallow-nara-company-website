@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
     return redirect;
   }
   request.headers.set("x-tallownara-language", /^\/en(?:\/|$)/.test(pathname) ? "en" : "id");
-  request.headers.set("x-tallownara-shell", /^\/admin(?:\/|$)/.test(pathname) ? "admin" : "store");
+  request.headers.set("x-tallownara-shell", /^\/(?:admin|reset-password)(?:\/|$)/.test(pathname) ? "admin" : "store");
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;

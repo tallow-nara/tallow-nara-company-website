@@ -49,7 +49,10 @@ export function BuyProduct({ product, locale }: { product: CatalogProduct; local
   const [id, setId] = useState(options[0]?.id);
   const [quantity, setQuantity] = useState(1);
   const variant = options.find((item) => item.id === id) ?? options[0];
-  if (!variant) return product.variants.length ? <p className={styles.badge}>{en ? "Out of stock" : "Stok habis"}</p> : null;
+  if (!variant) return <p className={styles.badge}>
+    {product.variants.length ? (en ? "Out of stock" : "Stok habis")
+      : (en ? "Unavailable for online purchase" : "Belum tersedia untuk pembelian online")}
+  </p>;
 
   return <section className={styles.buyBox} aria-label={en ? "Buy product" : "Beli produk"}>
     <div className={styles.buyPrice}><strong>{money(variant.price, locale)}</strong><span>{en ? "per item" : "per produk"}</span></div>

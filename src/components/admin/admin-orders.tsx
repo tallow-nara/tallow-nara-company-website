@@ -7,6 +7,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { value } from "@/lib/commerce/orders";
+import { orderListFilters, orderListQuery } from "@/lib/commerce/admin-navigation";
 import { formatDate, money, orderStates } from "@/lib/commerce/ui";
 import type { ShopDatabase } from "@/lib/commerce/database";
 import type { QueryParams } from "@/lib/commerce/types";
@@ -20,15 +21,10 @@ const queues = [
 ] as const;
 const pageSize = 30;
 
-function isOrderState(state: string): state is keyof typeof orderStates {
-  return Object.hasOwn(orderStates, state);
-}
-
 export async function AdminOrders({ db, query }: { db: ShopDatabase; query: QueryParams }) {
-  const number = typeof query.number === "string" && /^\d{1,12}$/.test(query.number) ? query.number : "";
-  const state = number || query.state === "" ? "" :
-    typeof query.state === "string" && isOrderState(query.state) ? query.state : "in_review";
-  const page = Math.min(99999, Math.max(0, Number.parseInt(String(query.page ?? ""), 10) || 0));
+  const filters = orderListFilters(query);
+  const { number, state, page } = filters;
+  const detailQuery = orderListQuery(filters);
   let request = db.from("shop_orders").select("id,number,state,total,created_at,recipient", { count: "exact" })
     .order("number", { ascending: false }).range(page * pageSize, (page + 1) * pageSize - 1);
   if (state) request = request.eq("state", state);
@@ -40,7 +36,7 @@ export async function AdminOrders({ db, query }: { db: ShopDatabase; query: Quer
   const orders = value(response) ?? [];
   const total = response.count ?? orders.length;
   function pageUrl(next: number) {
-    return "/admin?" + new URLSearchParams({ page: String(next), state, number });
+    return "/admin" + orderListQuery({ ...filters, page: next });
   }
 
   return <AdminPage title="Pesanan" description="Verifikasi pembayaran dan pantau pengiriman pesanan pelanggan.">
@@ -72,7 +68,7 @@ export async function AdminOrders({ db, query }: { db: ShopDatabase; query: Quer
           <TableHead>Pesanan</TableHead><TableHead>Penerima</TableHead><TableHead>Status</TableHead><TableHead>Total</TableHead>
         </TableRow></TableHeader>
         <TableBody>{orders.map((order) => <TableRow key={order.id}>
-          <TableCell><Link className="order-number" href={"/admin/orders/" + order.id}>#{order.number}<ArrowUpRight aria-hidden size={13} /></Link>
+          <TableCell><Link className="order-number" href={"/admin/orders/" + order.id + detailQuery}>#{order.number}<ArrowUpRight aria-hidden size={13} /></Link>
             <time className="cell-note" dateTime={order.created_at}>{formatDate(order.created_at, "id")}</time>
           </TableCell>
           <TableCell>{order.recipient.name}</TableCell>

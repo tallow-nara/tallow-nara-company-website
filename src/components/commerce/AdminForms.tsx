@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { FileText, Images, Landmark, Languages, Layers, Package, QrCode, Save, Truck, Upload } from "lucide-react";
 import { AdminFormSection } from "@/components/admin/admin-form-section";
 import { adminSections } from "@/lib/commerce/admin-navigation";
-import { api, errorLabel } from "../../lib/commerce/ui";
+import { api, errorLabel, isTestVariant } from "../../lib/commerce/ui";
 import { AdminDisclosure, AdminField as Field, AdminNotice as Notice } from "@/components/admin/admin-controls";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -195,9 +195,12 @@ function VariantForm({ variant, productId }: { variant?: VariantRow; productId: 
     };
   }
   return <form className={styles.form} onSubmit={(event) => submit(event, payload)}>
+    {variant && isTestVariant(variant) && <Notice error={false}>
+      Varian uji coba disembunyikan dari katalog. Isi ukuran atau isi kemasan dan periksa harga sebelum mengaktifkannya.
+    </Notice>}
     <div className="admin-field-pair">
       <Field label="SKU"><Input name="sku" defaultValue={variant?.sku} maxLength={80} required /></Field>
-      <Field label="Nama varian (Indonesia)"><Input name="label" defaultValue={variant?.label} maxLength={120} required /></Field>
+      <Field label="Nama varian (Indonesia)" hint="Cantumkan ukuran atau isi kemasan yang diterima pelanggan."><Input name="label" defaultValue={variant?.label} maxLength={120} required /></Field>
       <Field label="Nama varian (Inggris, opsional)"><Input name="label_en" defaultValue={variant?.label_en} maxLength={120} /></Field>
       <Field label="Harga (Rp)"><Input name="price" type="number" min="1" max="100000000" defaultValue={variant?.price} required /></Field>
       <Field label="Berat kirim (gram)"><Input name="weight" type="number" min="1" max="100000" defaultValue={variant?.weight_grams} required /></Field>

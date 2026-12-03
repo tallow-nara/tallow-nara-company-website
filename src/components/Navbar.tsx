@@ -1,14 +1,28 @@
 "use client";
 import type { Locale } from "../lib/commerce/types";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 import { useCart } from "../lib/commerce/cart-client";
 import { Button } from "./ui/button";
 import { site } from "../data/site";
-import { localPath, navigationFor } from "../lib/commerce/ui";
+import { accountDestination, localPath, navigationFor } from "../lib/commerce/ui";
 import Icon from "./Icon";
 import styles from "./Shell.module.css";
+
+function LanguageLink({ href, locale }: { href: string; locale: Locale }) {
+  return <a href={href} className={styles.language} hrefLang={locale} lang={locale}>
+    {locale === "id" ? "ID" : "EN"}<span className="visually-hidden">{locale === "id" ? " Bahasa Indonesia" : " English"}</span>
+  </a>;
+}
+
+function AccountLanguageLink({ href, locale }: { href: string; locale: Locale }) {
+  const search = useSearchParams();
+  const alternate = locale === "id" ? "en" : "id";
+  const destination = accountDestination(search.get("next"), locale);
+  const query = destination ? "?" + new URLSearchParams({ next: localPath(alternate, destination) }) : "";
+  return <LanguageLink href={href + query} locale={alternate} />;
+}
 
 export default function Navbar({ locale }: { locale: Locale }) {
   const en = locale === "en";
@@ -19,6 +33,7 @@ export default function Navbar({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const originalPath = en ? pathname.replace(/^\/en(?=\/|$)/, "") || "/" : pathname;
   const alternatePath = originalPath.startsWith("/admin") ? "/en" : localPath(en ? "id" : "en", originalPath);
+  const languageLink = <LanguageLink href={alternatePath} locale={en ? "id" : "en"} />;
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const isCurrent = (href: string) =>
@@ -66,8 +81,9 @@ export default function Navbar({ locale }: { locale: Locale }) {
             ))}
           </nav>
           <div className={styles.utilities}>
-            <a href={alternatePath} className={styles.language} hrefLang={en ? "id" : "en"} lang={en ? "id" : "en"}>
-              {en ? "ID" : "EN"}<span className="visually-hidden">{en ? " Bahasa Indonesia" : " English"}</span></a>
+            {originalPath === "/account" ? <Suspense fallback={languageLink}>
+              <AccountLanguageLink href={alternatePath} locale={locale} />
+            </Suspense> : languageLink}
             <Button asChild variant="outline" className={styles.cartButton}>
               <Link href={cartPath} onClick={() => setOpen(false)} aria-current={isCurrent(cartPath) ? "page" : undefined}
                 aria-label={(en ? "Cart, " : "Keranjang, ") + cartCount + (en ? " items" : " produk")}>

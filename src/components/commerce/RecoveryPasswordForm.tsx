@@ -4,7 +4,9 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { api, errorLabel } from "@/lib/commerce/ui";
-import { Field, Notice } from "./Fields";
+import { AdminField as Field, AdminNotice as Notice } from "@/components/admin/admin-controls";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import styles from "./Commerce.module.css";
 
 export default function RecoveryPasswordForm() {
@@ -32,14 +34,14 @@ export default function RecoveryPasswordForm() {
   }
 
   if (finished) return <div className={styles.stack}>
-    <p role="status">Kata sandi sudah diperbarui.</p>
-    <Link href="/admin" className="text-link">Masuk ke dashboard</Link>
+    <Notice error={false}>Kata sandi sudah diperbarui.</Notice>
+    <div><Button asChild><Link href="/admin">Masuk ke dashboard</Link></Button></div>
   </div>;
 
   return <form className={styles.form} onSubmit={submit}>
-    <Field label="Kata sandi baru"><input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
-    <Field label="Ulangi kata sandi baru"><input name="confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
+    <Field label="Kata sandi baru"><Input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
+    <Field label="Ulangi kata sandi baru"><Input name="confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
     <Notice>{error}</Notice>
-    <div><button type="submit" className="button" disabled={busy}>Simpan kata sandi</button></div>
+    <div><Button type="submit" disabled={busy}>Simpan kata sandi</Button></div>
   </form>;
 }

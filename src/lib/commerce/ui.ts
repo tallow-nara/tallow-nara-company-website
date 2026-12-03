@@ -4,6 +4,18 @@ export function localPath(locale: Locale, path: string) {
   return locale === "en" ? "/en" + (path === "/" ? "" : path) : path;
 }
 
+export function accountDestination(next: unknown, locale: Locale) {
+  if (typeof next !== "string") return undefined;
+  const path = locale === "en" ? next.startsWith("/en/") && next.slice(3) : next;
+  if (path === "/checkout" || (path && /^\/account\/orders\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(path))) {
+    return path;
+  }
+}
+
+export function isTestVariant({ label, label_en }: { label: string; label_en?: string | null }) {
+  return [label, label_en].some((value) => value?.trim().toLowerCase() === "dummy - uji coba");
+}
+
 export function navigationFor(locale: Locale) {
   return [
     ["/", "Beranda", "Home"], ["/shop", "Produk", "Products"],
@@ -64,6 +76,7 @@ const errors: Record<string, [string, string]> = {
   duplicate: ["Slug atau SKU sudah digunakan.", "The slug or SKU already exists."],
   constraint: ["Periksa stok yang sedang ditahan dan nilai yang dimasukkan.", "Check reserved stock and the values entered."],
   incomplete_translation: ["Lengkapi foto dan konten wajib di kedua bahasa sebelum menerbitkan.", "Complete the required image and content in both languages before publishing."],
+  test_variant: ["Isi nama ukuran atau isi kemasan dan periksa harga sebelum mengaktifkan varian uji coba.", "Enter the size or pack contents and check the price before activating the test variant."],
   recovery_expired: ["Sesi pemulihan tidak berlaku. Minta tautan baru.", "The recovery session has expired. Request a new link."],
   same_password: ["Gunakan kata sandi yang berbeda dari kata sandi sebelumnya.", "Choose a password different from your previous password."],
   password_update_failed: ["Kata sandi belum bisa disimpan. Periksa kata sandi atau minta tautan baru.", "Your password could not be saved. Check it or request a new link."],

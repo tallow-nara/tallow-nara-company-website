@@ -105,7 +105,10 @@ export function Cart({ catalog, locale }: CartPageProps) {
       <div><Button asChild variant="link"><Link href={localPath(locale, "/shop")}><ArrowLeft size={16} />{en ? "Continue shopping" : "Lanjut belanja"}</Link></Button></div>
     </Card>
     <Summary rows={rows} locale={locale}>
-      {available ? <Button asChild><Link href={localPath(locale, "/checkout")}>{en ? "Continue to checkout" : "Lanjut ke checkout"}<ArrowRight size={16} /></Link></Button>
+      {available ? <>
+        <p className={styles.help}>{en ? "Checkout requires an account. You can sign in or create one in the next step." : "Checkout memerlukan akun. Anda bisa masuk atau daftar pada langkah berikutnya."}</p>
+        <Button asChild><Link href={localPath(locale, "/checkout")}>{en ? "Continue to checkout" : "Lanjut ke checkout"}<ArrowRight size={16} /></Link></Button>
+      </>
         : <Notice>{en ? "Update the unavailable items to continue." : "Sesuaikan produk yang tidak tersedia untuk melanjutkan."}</Notice>}
     </Summary>
   </div>;

@@ -5,6 +5,7 @@ import type { Locale } from "../../lib/commerce/types";
 import { useState } from "react";
 import { api, errorLabel } from "../../lib/commerce/ui";
 import { Field, Notice } from "./Fields";
+import { AdminField, AdminNotice } from "@/components/admin/admin-controls";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -102,35 +103,37 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
     reset: en ? "Send reset link" : "Kirim tautan pemulihan",
   };
 
-  return <Card className={styles.panel}>
+  const FormField = admin ? AdminField : Field;
+  const FormNotice = admin ? AdminNotice : Notice;
+  return <Card className={admin ? "px-6" : styles.panel}>
     {!admin && mode !== "verify" && mode !== "reset" && <div className={styles.authModes}>
       {(["login", "register"] as const).map((value) => <Button type="button" key={value}
         variant={mode === value ? "default" : "outline"}
         aria-pressed={mode === value} disabled={busy} onClick={() => switchMode(value)}>{submitLabel[value]}</Button>)}
     </div>}
     <form className={styles.form + " " + styles.actions} onSubmit={submit} key={mode}>
-      {!admin && !emailOnly && mode !== "verify" && mode !== "reset" && <Field label={en ? "Contact method" : "Metode verifikasi"}>
+      {!admin && !emailOnly && mode !== "verify" && mode !== "reset" && <FormField label={en ? "Contact method" : "Metode verifikasi"}>
         <NativeSelect disabled={busy} value={channel} onChange={(event) => { setChannel(event.target.value === "whatsapp" ? "whatsapp" : "email"); setIdentifier(""); }}>
           <option value="email">Email</option><option value="whatsapp">WhatsApp</option>
         </NativeSelect>
-      </Field>}
+      </FormField>}
       {mode === "verify" ? <>
         <p>{identifier}</p>
-        <Field label={en ? "Six-digit verification code" : "Kode verifikasi enam digit"}>
+        <FormField label={en ? "Six-digit verification code" : "Kode verifikasi enam digit"}>
           <Input name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
-        </Field>
+        </FormField>
       </> : <>
-        <Field label={channel === "email" ? "Email" : en ? "WhatsApp number" : "Nomor WhatsApp"}>
+        <FormField label={channel === "email" ? "Email" : en ? "WhatsApp number" : "Nomor WhatsApp"}>
           <Input type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"}
             value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
-        </Field>
-        {mode !== "reset" && <Field label={en ? "Password" : "Kata sandi"}>
+        </FormField>
+        {mode !== "reset" && <FormField label={en ? "Password" : "Kata sandi"}>
           <Input name="password" type="password" minLength={mode === "register" ? 8 : undefined}
             maxLength={72} autoComplete={mode === "register" ? "new-password" : "current-password"} required />
-        </Field>}
+        </FormField>}
       </>}
-      <Notice>{error}</Notice>
-      {message && <p role="status">{message}</p>}
+      <FormNotice>{error}</FormNotice>
+      {message && (admin ? <AdminNotice error={false}>{message}</AdminNotice> : <p role="status">{message}</p>)}
       <div className={styles.row}>
         <Button type="submit" disabled={busy}>{submitLabel[mode]}</Button>
         {admin && mode === "login" && <button type="button" className="text-link" disabled={busy} onClick={() => switchMode("reset")}>

@@ -3,10 +3,11 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight, Award, BookOpen, ChevronsUpDown, ClipboardList, Leaf, LogOut, Package, Settings2, Star, Users,
 } from "lucide-react";
+import { AdminNotice } from "./admin-controls";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
@@ -19,7 +20,7 @@ import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader,
   SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger, useSidebar,
 } from "@/components/ui/sidebar";
-import { adminSections, isAdminSection } from "@/lib/commerce/admin-navigation";
+import { adminSections, isAdminSection, orderListFilters, orderListQuery } from "@/lib/commerce/admin-navigation";
 import type { AdminSection } from "@/lib/commerce/admin-navigation";
 import { api, errorLabel } from "@/lib/commerce/ui";
 
@@ -80,7 +81,7 @@ function AdminAccount({ identity }: { identity: string }) {
           }}>
             <LogOut aria-hidden />{pending ? "Keluar…" : "Keluar"}
           </DropdownMenuItem>
-          {error && <p role="alert" className="px-2 py-1 text-xs text-destructive">{error}</p>}
+          <AdminNotice>{error}</AdminNotice>
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>
@@ -133,6 +134,12 @@ function AdminSidebar({ active, identity }: { active: AdminSection; identity: st
   </Sidebar>;
 }
 
+function OrderBreadcrumb() {
+  const search = useSearchParams();
+  const query = orderListQuery(orderListFilters(Object.fromEntries(search)));
+  return <BreadcrumbItem><BreadcrumbLink asChild><Link href={"/admin" + query}>Pesanan</Link></BreadcrumbLink></BreadcrumbItem>;
+}
+
 export function AdminShell({ children, identity, defaultOpen }: {
   children: ReactNode;
   identity: string;
@@ -156,7 +163,7 @@ export function AdminShell({ children, identity, defaultOpen }: {
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden sm:block" />
             {orderDetail ? <>
-              <BreadcrumbItem><BreadcrumbLink asChild><Link href="/admin">Pesanan</Link></BreadcrumbLink></BreadcrumbItem>
+              <OrderBreadcrumb />
               <BreadcrumbSeparator />
               <BreadcrumbItem><BreadcrumbPage>Detail pesanan</BreadcrumbPage></BreadcrumbItem>
             </> : <BreadcrumbItem><BreadcrumbPage>{adminSections[active].label}</BreadcrumbPage></BreadcrumbItem>}

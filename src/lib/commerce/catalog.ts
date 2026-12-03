@@ -4,6 +4,7 @@ import { cache } from "react";
 import { products } from "../../data/products";
 import { englishProducts } from "../../data/products-en";
 import { configured, publicDatabase } from "./supabase";
+import { isTestVariant } from "./ui";
 
 export const catalog = cache(async (locale: Locale = "id"): Promise<CatalogProduct[]> => {
   if (!configured()) return products.map((product) => ({
@@ -15,7 +16,7 @@ export const catalog = cache(async (locale: Locale = "id"): Promise<CatalogProdu
   if (error) throw error;
   return data.map(({ id, slug, shared, translations, catalog_variants }) => ({
     ...shared, ...translations[locale], id, slug,
-    variants: catalog_variants.map(({ reserved, stock, label_en, ...variant }) => ({
+    variants: catalog_variants.filter((variant) => !isTestVariant(variant)).map(({ reserved, stock, label_en, ...variant }) => ({
       ...variant, label: locale === "en" ? label_en || variant.label : variant.label, available: stock - reserved,
     })),
   }));

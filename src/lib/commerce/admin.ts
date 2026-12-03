@@ -6,6 +6,7 @@ import { id, slug, text, uuid, mediaMime, inspectFile } from "./validation";
 import { publicDatabase } from "./supabase";
 import { ShopError } from "./shipping";
 import { value, shopSettings } from "./orders";
+import { isTestVariant } from "./ui";
 
 const kind = z.enum(["achievement", "testimonial", "article"]);
 const orderState = z.enum(["awaiting_payment", "in_review", "proof_requested", "expired", "paid", "shipped"]);
@@ -135,6 +136,7 @@ export async function adminRequest(db: ShopDatabase, user: User, request: Reques
     }
     if (section === "variants") {
       const { id: recordId, previous_stock, ...record } = variant.parse(body);
+      if (record.active && isTestVariant(record)) throw new ShopError("test_variant", 400);
       if (!recordId) return value(await db.from("catalog_variants").insert(record).select().single());
       if (previous_stock === undefined) throw new ShopError("invalid_input");
       const updated = value(await db.from("catalog_variants").update(record).eq("id", recordId)

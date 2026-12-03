@@ -2,6 +2,7 @@ import "server-only";
 import type { OrderDetailRow, ShopDatabase } from "./database";
 import type { CartItem, PaymentMethod, Quote } from "./types";
 import { ShopError, rates } from "./shipping";
+import { isTestVariant } from "./ui";
 
 export function value<T>({ data, error }: { data: T; error: null | { message: string; code?: string } }): T {
   if (!error) return data;
@@ -24,14 +25,14 @@ export async function shopSettings(db: ShopDatabase) {
 
 export async function getQuote(db: ShopDatabase, items: CartItem[], destination: number): Promise<Quote> {
   const variants = value(await db.from("catalog_variants")
-    .select("id,stock,reserved,price,weight_grams,catalog_products!inner(published)")
+    .select("id,label,label_en,stock,reserved,price,weight_grams,catalog_products!inner(published)")
     .eq("active", true).eq("catalog_products.published", true).in("id", items.map(({ id }) => id)));
   const byId = new Map(variants?.map((variant) => [variant.id, variant]));
   let subtotal = 0;
   let weight = 0;
   for (const { id, quantity } of items) {
     const variant = byId.get(id);
-    if (!variant || quantity > variant.stock - variant.reserved) throw new ShopError("stock_unavailable", 409);
+    if (!variant || isTestVariant(variant) || quantity > variant.stock - variant.reserved) throw new ShopError("stock_unavailable", 409);
     subtotal += quantity * variant.price;
     weight += quantity * variant.weight_grams;
   }

@@ -14,7 +14,7 @@ import { AdminEmpty, AdminPage, PublicationBadge } from "./admin-page";
 
 export type CollectionItem = {
   id: string; title: string; detail: string; image: string; published: boolean; sort: number;
-  variantCount?: number; stock?: number; rating?: number;
+  variantCount?: number; stock?: number; rating?: number; testVariantCount?: number;
 };
 
 const collections = {
@@ -71,7 +71,9 @@ export function AdminCollection({ section, items }: { section: "products" | Cont
           <TableCell><Link className="product-identity" href={editUrl(item)}><ItemImage item={item} product />
             <span><strong>{item.title}</strong><span className="cell-note">{item.detail}</span></span>
           </Link></TableCell>
-          <TableCell><span className="mobile-label">Varian </span>{item.variantCount}</TableCell>
+          <TableCell><span className="mobile-label">Varian </span>{item.variantCount}
+            {!!item.testVariantCount && <span className="cell-note">{item.testVariantCount} uji coba</span>}
+          </TableCell>
           <TableCell><span className="mobile-label">Stok </span>{item.stock} unit</TableCell>
           <TableCell><PublicationBadge published={item.published} /></TableCell>
           <TableCell><Button variant="ghost" size="icon-sm" asChild><Link href={editUrl(item)} aria-label={"Edit " + item.title}><Pencil aria-hidden /></Link></Button></TableCell>

@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { catalog, content } from "../../lib/commerce/catalog";
 import { configured, sessionClient, verifiedUser } from "../../lib/commerce/supabase";
 import { readOrder, value } from "../../lib/commerce/orders";
-import { localPath, money, statusLabel, formatDate } from "../../lib/commerce/ui";
+import { accountDestination, localPath, money, statusLabel, formatDate } from "../../lib/commerce/ui";
 import { pageMetadata } from "../../lib/seo";
 import { site } from "../../data/site";
 import Hero from "../Hero";
@@ -166,9 +166,7 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
     }
     const query = await searchParams;
     if (!user) {
-      const next = typeof query?.next === "string" && (
-        query.next === checkout || query.next.startsWith(account + "/orders/")
-      ) ? query.next : account;
+      const next = localPath(locale, accountDestination(query?.next, locale) ?? "/account");
       const fromCheckout = next === checkout;
       return <Page title={fromCheckout ? (en ? "Sign in to checkout" : "Masuk untuk checkout")
         : (en ? "Sign in or create an account" : "Masuk atau daftar akun")} narrow>

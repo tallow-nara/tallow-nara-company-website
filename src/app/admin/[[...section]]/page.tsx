@@ -9,10 +9,10 @@ import AccountForm from "@/components/commerce/AccountForm";
 import { ContentForm, ProductEditor, SettingsForm } from "@/components/commerce/AdminForms";
 import { Page } from "@/components/commerce/Fields";
 import { Logout, OrderDetail } from "@/components/commerce/Order";
-import { adminSections, isAdminSection } from "@/lib/commerce/admin-navigation";
+import { adminSections, isAdminSection, orderListFilters, orderListQuery } from "@/lib/commerce/admin-navigation";
 import { readOrder, shopSettings, value } from "@/lib/commerce/orders";
 import { backend, configured, currentAdminUser, isAdmin } from "@/lib/commerce/supabase";
-import { formatDate } from "@/lib/commerce/ui";
+import { formatDate, isTestVariant } from "@/lib/commerce/ui";
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -22,10 +22,11 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
   if (!configured()) return <Page title="Dashboard"><AdminNotice>Layanan admin belum dikonfigurasi.</AdminNotice></Page>;
   const user = await currentAdminUser();
   const query = await searchParams;
+  const orderQuery = section === "orders" ? orderListQuery(orderListFilters(query)) : "";
   if (!user) {
     const startRecovery = query.recover === "1";
     return <Page title="Masuk ke dashboard" narrow>
-      <AccountForm key={String(startRecovery)} locale="id" admin next={id ? "/admin/orders/" + id : adminSections[section].href} startRecovery={startRecovery} />
+      <AccountForm key={String(startRecovery)} locale="id" admin next={(id ? "/admin/orders/" + id : adminSections[section].href) + orderQuery} startRecovery={startRecovery} />
     </Page>;
   }
   if (!isAdmin(user)) return <Page title="Akses admin diperlukan" narrow>
@@ -35,7 +36,7 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
 
   const db = backend();
   const { label, href } = adminSections[section];
-  const back = { href, label: "Kembali ke daftar " + label.toLowerCase() };
+  const back = { href: href + orderQuery, label: "Kembali ke daftar " + label.toLowerCase() };
   if (id) {
     const order = value(await readOrder(db, id));
     if (!order) notFound();
@@ -68,11 +69,12 @@ export default async function Admin({ params, searchParams }: PageProps<"/admin/
   }
 
   if (section === "products") {
-    const products = value(await db.from("catalog_products").select("id,slug,published,sort_order,shared,translations,catalog_variants(active,stock,reserved)").order("sort_order")) ?? [];
+    const products = value(await db.from("catalog_products").select("id,slug,published,sort_order,shared,translations,catalog_variants(active,stock,reserved,label,label_en)").order("sort_order")) ?? [];
     return <AdminCollection key={section} section={section} items={products.map((p) => ({
       id: p.id, title: p.translations.id?.name || p.slug, detail: p.translations.id?.category || p.slug,
       image: p.shared.image, published: p.published, sort: p.sort_order, variantCount: p.catalog_variants.length,
-      stock: p.catalog_variants.reduce((sum, v) => sum + (v.active ? Math.max(0, v.stock - v.reserved) : 0), 0),
+      testVariantCount: p.catalog_variants.filter(isTestVariant).length,
+      stock: p.catalog_variants.reduce((sum, v) => sum + (v.active && !isTestVariant(v) ? Math.max(0, v.stock - v.reserved) : 0), 0),
     }))} />;
   }
   const entries = value(await db.from("site_content").select("*").eq("kind", section).order("sort_order")) ?? [];
