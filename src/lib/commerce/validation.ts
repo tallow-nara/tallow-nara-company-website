@@ -35,6 +35,9 @@ export const order = z.object({
   subtotal: z.number().int().positive(), shipping_cost: z.number().int().nonnegative(),
   recipient: z.object({ name: text(100), phone, address: text(500), note: z.string().trim().max(250) }),
 });
+
+export const accountName = text(100);
+export const savedShipping = z.object({ destination, recipient: order.shape.recipient });
 export const proofMime = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 export const mediaMime = z.enum(["image/jpeg", "image/png", "image/webp"]);
 

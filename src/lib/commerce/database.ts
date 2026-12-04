@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   CartItem, ContentCopy, ContentKind, ContentShared, Locale, OrderAction, OrderInput, OrderLine,
-  OrderPayment, OrderShipping, OrderState, PaymentMethod, ProductCopy, ProductShared, ProofMime, ShopSettings, Tracking,
+  OrderPayment, OrderShipping, OrderState, PaymentMethod, ProductCopy, ProductShared, ProofMime, SavedShipping, ShopSettings, Tracking,
 } from "./types";
 
 type Table<Row, Insert = Partial<Row>, Relationships extends Relation[] = []> = {
@@ -98,10 +98,12 @@ type EventRow = {
 export type AdminProduct = ProductRow & { catalog_variants: VariantRow[] };
 export type OrderDetailRow = OrderRow & { order_proofs: ProofRow[]; order_events: EventRow[]; display_state: OrderState };
 export type AccountOrder = Pick<OrderRow, "id" | "number" | "state" | "total" | "created_at" | "expires_at">;
+export type AccountProfile = { display_name: string; shipping: SavedShipping | null };
 
 export type Database = {
   public: {
     Tables: {
+      shop_customer_profiles: Table<AccountProfile & { user_id: string }, Partial<AccountProfile> & { user_id: string }>;
       shop_admin_invitations: Table<AdminInvitationRow, { closed_at: string }>;
       catalog_products: Table<ProductRow, Omit<ProductRow, "id"> & { id?: string }>;
       catalog_variants: Table<VariantRow, Omit<VariantRow, "id" | "reserved"> & { id?: string }, [

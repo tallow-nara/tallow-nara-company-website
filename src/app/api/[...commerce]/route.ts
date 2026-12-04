@@ -8,7 +8,7 @@ import { backend, configured, isAdmin, sessionClient, verifiedUser } from "../..
 import { adminRequest } from "../../../lib/commerce/admin";
 import { destinations, ShopError } from "../../../lib/commerce/shipping";
 import { getQuote, proofBucket, readOrder, value } from "../../../lib/commerce/orders";
-import { inspectFile, order, phone, proofMime, quote, text, uuid } from "../../../lib/commerce/validation";
+import { accountName, inspectFile, order, phone, proofMime, quote, savedShipping, text, uuid } from "../../../lib/commerce/validation";
 
 const credentials = z.discriminatedUnion("channel", [
   z.object({ channel: z.literal("email"), identifier: z.email().max(254).transform((value) => value.toLowerCase()) }),
@@ -123,6 +123,18 @@ async function handle(request: Request, { params }: RouteContext<"/api/[...comme
     if (section === "auth" && request.method === "POST") return respond(await authRequest(client, request, param));
     const user = await verifiedUser(client);
     if (!user) throw new ShopError("unauthorized", 401);
+    if (section === "account" && !action && request.method === "POST") {
+      const body: unknown = await request.json();
+      const changes = param === "profile"
+        ? z.object({ display_name: accountName }).parse(body)
+        : param === "address"
+          ? z.object({ shipping: savedShipping }).parse(body)
+          : null;
+      if (!changes) throw new ShopError("not_found", 404);
+      return respond(value(await client.from("shop_customer_profiles")
+        .upsert({ user_id: user.id, ...changes }, { onConflict: "user_id", defaultToNull: false })
+        .select("display_name,shipping").single()));
+    }
     if (section === "admin-access" && param === "accept" && !action && request.method === "POST") {
       if (!user.email_confirmed_at) throw new ShopError("admin_invitation_unavailable", 403);
       value(await backend().rpc("accept_shop_admin_invitation", { p_user: user.id }));

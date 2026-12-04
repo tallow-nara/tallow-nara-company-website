@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import type { Destination, OrderInput, PaymentMethod, Quote } from "@/lib/commerce/types";
+import type { Destination, OrderInput, PaymentMethod, Quote, SavedShipping } from "@/lib/commerce/types";
 import { cartRows, readCart, saveCart, useCart } from "@/lib/commerce/cart-client";
 import { ApiError, api, errorLabel, localPath, money, paymentLabel } from "@/lib/commerce/ui";
 import { order, pendingCheckout } from "@/lib/commerce/validation";
@@ -39,14 +39,16 @@ async function checkoutRequestId(payload: Omit<OrderInput, "request_id">) {
   return id;
 }
 
-export default function Checkout({ catalog, locale, phone = "" }: CartPageProps & { phone?: string }) {
+export default function Checkout({ catalog, locale, phone = "", name = "", shipping }: CartPageProps & {
+  phone?: string; name?: string; shipping?: SavedShipping | null;
+}) {
   const en = locale === "en";
   const router = useRouter();
   const { items, ready } = useCart();
   const rows = cartRows(catalog, items);
   const itemsKey = JSON.stringify(items);
-  const [destination, setDestination] = useState<Destination | null>(null);
-  const [recipient, setRecipient] = useState<Recipient>({ name: "", phone, address: "", note: "" });
+  const [destination, setDestination] = useState<Destination | null>(shipping?.destination ?? null);
+  const [recipient, setRecipient] = useState<Recipient>(shipping?.recipient ?? { name, phone, address: "", note: "" });
   const [quote, setQuote] = useState<CurrentQuote | null>(null);
   const [rateId, setRateId] = useState("");
   const [method, setMethod] = useState<PaymentMethod | "">("");
