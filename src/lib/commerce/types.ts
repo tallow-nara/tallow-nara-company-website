@@ -1,10 +1,11 @@
 import type { z } from "zod";
-import type { destination, items, locale, method, order, proofMime, quoteResponse } from "./validation";
+import type { destination, items, locale, method, order, proofMime, quoteResponse, savedShipping } from "./validation";
 
 export type Locale = z.infer<typeof locale>;
 export type PaymentMethod = z.infer<typeof method>;
 export type CartItem = z.infer<typeof items>[number];
 export type Destination = z.infer<typeof destination>;
+export type SavedShipping = z.infer<typeof savedShipping>;
 export type OrderInput = z.infer<typeof order>;
 export type ProofMime = z.infer<typeof proofMime>;
 export type QueryParams = Record<string, string | string[] | undefined>;

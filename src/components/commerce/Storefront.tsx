@@ -8,6 +8,7 @@ import { catalog, content } from "../../lib/commerce/catalog";
 import { configured, sessionClient, verifiedUser } from "../../lib/commerce/supabase";
 import { readOrder, value } from "../../lib/commerce/orders";
 import { accountDestination, localPath, money, statusLabel, formatDate } from "../../lib/commerce/ui";
+import { savedShipping } from "../../lib/commerce/validation";
 import { pageMetadata } from "../../lib/seo";
 import { site } from "../../data/site";
 import Hero from "../Hero";
@@ -21,11 +22,12 @@ import Faq from "../Faq";
 import ProductGallery from "../ProductGallery";
 import ProductCatalog from "../ProductCatalog";
 import AccountForm from "./AccountForm";
+import AccountDetails from "./AccountDetails";
 import { Cart } from "./Cart";
 import { BuyProduct } from "./BuyProduct";
 import Checkout from "./Checkout";
 import { Button } from "../ui/button";
-import { Logout, OrderDetail } from "./Order";
+import { OrderDetail } from "./Order";
 import { Page } from "./Fields";
 import styles from "./Commerce.module.css";
 
@@ -122,19 +124,22 @@ async function Articles({ locale, slug }: { locale: Locale; slug?: string }) {
 function AccountOrders({ list, locale, page }: { list: AccountOrder[]; locale: Locale; page: number }) {
   const en = locale === "en";
   const account = localPath(locale, "/account");
-  return <div className={styles.stack}>
-    {list.length === 0 && <p>{en ? "No orders to show." : "Belum ada pesanan untuk ditampilkan."}</p>}
+  return <section id="pesanan-saya" className={styles.accountOrders + " " + styles.stack} aria-labelledby="orders-heading">
+    <h2 id="orders-heading">{en ? "My orders" : "Pesanan Saya"}</h2>
+    {list.length === 0 && <div className={styles.panel + " " + styles.stack}>
+      <p>{en ? "No orders to show." : "Belum ada pesanan untuk ditampilkan."}</p>
+      {page === 0 && <div><Button asChild variant="outline"><Link href={localPath(locale, "/shop")}>{en ? "Browse products" : "Jelajahi produk"}</Link></Button></div>}
+    </div>}
     {list.slice(0, 30).map((order) => <article className={styles.panel + " " + styles.row} key={order.id}>
       <Link className="text-link" href={account + "/orders/" + order.id}>{en ? "Order" : "Pesanan"} #{order.number}</Link>
       <span className={styles.badge}>{statusLabel(order.state, locale)}</span>
       <strong>{money(order.total, locale)}</strong><span>{formatDate(order.created_at, locale)}</span>
     </article>)}
-    <nav className={styles.row} aria-label={en ? "Order pages" : "Halaman pesanan"}>
-      {page > 0 && <Link href={account + "?page=" + (page - 1)} className="text-link">{en ? "Previous" : "Sebelumnya"}</Link>}
-      {list.length > 30 && <Link href={account + "?page=" + (page + 1)} className="text-link">{en ? "Next" : "Berikutnya"}</Link>}
-    </nav>
-    <Logout locale={locale} next={account} />
-  </div>;
+    {(page > 0 || list.length > 30) && <nav className={styles.row} aria-label={en ? "Order pages" : "Halaman pesanan"}>
+      {page > 0 && <Link href={account + "?page=" + (page - 1) + "#pesanan-saya"} className="text-link">{en ? "Previous" : "Sebelumnya"}</Link>}
+      {list.length > 30 && <Link href={account + "?page=" + (page + 1) + "#pesanan-saya"} className="text-link">{en ? "Next" : "Berikutnya"}</Link>}
+    </nav>}
+  </section>;
 }
 
 export async function Storefront({ locale, routes = [], searchParams }: { locale: Locale; routes?: string[]; searchParams?: Promise<QueryParams> }) {
@@ -177,18 +182,33 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
         {fromCheckout && <Button asChild variant="link"><Link href={localPath(locale, "/cart")}>{en ? "Back to cart" : "Kembali ke keranjang"}</Link></Button>}
       </Page>;
     }
-    if (section === "checkout") return <Page title="Checkout">
-      <Checkout catalog={await catalog(locale)} locale={locale} phone={user.phone ? "+" + user.phone.replace(/^\+/, "") : ""} />
-    </Page>;
     if (isOrder) {
       const order = value(await readOrder(client, third));
       if (!order || order.buyer_id !== user.id) notFound();
       return <Page title={(en ? "Order" : "Pesanan") + " #" + order.number}><OrderDetail order={order} locale={locale} /></Page>;
     }
+    const profileQuery = client.from("shop_customer_profiles").select("display_name,shipping")
+      .eq("user_id", user.id).maybeSingle();
+    const phone = user.phone_confirmed_at && user.phone ? "+" + user.phone.replace(/^\+/, "") : "";
+    if (section === "checkout") {
+      const [products, profileResult] = await Promise.all([catalog(locale), profileQuery]);
+      const profile = value(profileResult);
+      return <Page title="Checkout">
+        <Checkout catalog={products} locale={locale} phone={phone} name={profile?.display_name} shipping={savedShipping.safeParse(profile?.shipping).data} />
+      </Page>;
+    }
     const page = Math.min(99999, Math.max(0, Number.parseInt(String(query?.page ?? ""), 10) || 0));
-    const list = value(await client.from("shop_orders").select("id,number,state,total,created_at,expires_at")
-      .eq("buyer_id", user.id).order("number", { ascending: false }).range(page * 30, page * 30 + 30));
-    return <Page title={en ? "My orders" : "Pesanan Saya"}><AccountOrders list={list ?? []} locale={locale} page={page} /></Page>;
+    const [profileResult, orderResult] = await Promise.all([
+      profileQuery,
+      client.from("shop_orders").select("id,number,state,total,created_at,expires_at")
+        .eq("buyer_id", user.id).order("number", { ascending: false }).range(page * 30, page * 30 + 30),
+    ]);
+    const profile = value(profileResult);
+    const details = profile && { ...profile, shipping: savedShipping.safeParse(profile.shipping).data ?? null };
+    return <main id="main-content" tabIndex={-1} className={styles.page}>
+      <AccountDetails locale={locale} profile={details} email={user.email_confirmed_at ? user.email ?? "" : ""} phone={phone} />
+      <AccountOrders list={value(orderResult) ?? []} locale={locale} page={page} />
+    </main>;
   }
 
   if (!en) notFound();
