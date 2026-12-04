@@ -70,7 +70,7 @@ export default function Footer({ locale }: { locale: Locale }) {
             <div>
               <a className="text-link" href="/brochure.pdf" download>
                 <Icon name="download" size={16} />
-                {en ? "Download brochure (PDF)" : "Unduh brosur (PDF)"}
+                {en ? "Download catalogue (PDF)" : "Unduh katalog (PDF)"}
               </a>
             </div>
           </div>

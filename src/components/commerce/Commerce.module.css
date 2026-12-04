@@ -7,43 +7,100 @@
 .narrow { max-width: 610px; }
 .heading { margin-block-end: 1.6rem; }
 .heading h1 { font-size: clamp(2.2rem, 6vw, 4rem); }
-.accountDetails { display: grid; gap: 1rem; align-items: start; }
+.accountPage {
+  width: min(100% - 2rem, 920px);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 4.5rem);
+}
+.accountDetails { display: grid; gap: clamp(.8rem, 2vw, 1.25rem); }
 .accountSummary {
   display: grid;
-  gap: .75rem;
-  padding: clamp(1.25rem, 4vw, 2.5rem);
+  gap: 1rem;
+  padding: clamp(1rem, 3.5vw, 2rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #ecf0df;
+  background: linear-gradient(120deg, #eef2e4, #e3ebd6);
   overflow-wrap: anywhere;
 }
-.accountSummary h1 { font-size: clamp(2.2rem, 6vw, 4rem); }
-.accountSummary > p { margin: 0; }
-.accountDetails h2, .accountOrders h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
-.accountDetails h2 { display: flex; align-items: center; gap: .5rem; }
-.accountOrders { margin-block-start: 2rem; scroll-margin-top: 5rem; }
+.accountIdentity { min-width: 0; }
+.accountIdentity > p:first-child { margin-block-end: .35rem; }
+.accountIdentity > p:last-child { margin-block-start: .35rem; }
+.accountSummary h1 { font-size: clamp(1.85rem, 4.2vw, 3rem); line-height: 1.12; }
+.accountActions { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; }
+.accountActions a, .accountActions button { min-height: 2.75rem; }
+.accountPanel {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.accountDetails h2, .accountOrders h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
+.accountPanel h2 { display: flex; align-items: center; gap: .55rem; }
+.accountPanel h2 svg { flex: none; }
+.accountPanel > p, .accountAddress { font-size: .95rem; }
+.accountOrders { margin-block-start: clamp(1.4rem, 4vw, 2rem); scroll-margin-top: 5rem; }
+.accountDisclosure { margin-block-start: auto; }
 .accountDisclosure > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  padding: .7rem .85rem;
+  padding: .5rem .75rem;
   min-height: 2.75rem;
   border: 1px solid var(--line);
   border-radius: .65rem;
+  background: #f4f6ed;
+  font-size: .9rem;
   font-weight: 800;
   cursor: pointer;
 }
+.accountDisclosure > summary:hover { background: #e9efdf; }
 .accountDisclosure > summary::-webkit-details-marker { display: none; }
 .accountDisclosure[open] > summary { margin-block-end: 1rem; }
 .accountDisclosure[open] > summary svg { transform: rotate(90deg); }
-.accountData { display: grid; gap: .65rem; margin: 0; }
-.accountData > div + div { padding-block-start: .65rem; border-top: 1px solid var(--line); }
+.accountData { display: grid; margin: 0; }
+.accountData > div {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  gap: .5rem;
+  align-items: baseline;
+  padding-block: .35rem;
+}
+.accountData > div + div { border-top: 1px solid var(--line); }
 .accountData dt { color: var(--muted); font-size: .9rem; }
-.accountData dd { margin: 0; font-weight: 700; }
+.accountData dd { margin: 0; font-size: .9rem; font-weight: 700; }
+.accountOrderList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+}
+.accountOrderList li + li { border-top: 1px solid var(--line); }
+.accountOrder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  gap: clamp(.35rem, 1.5vw, 1rem);
+  align-items: center;
+  padding: clamp(.75rem, 2.3vw, 1.2rem);
+  border-radius: .85rem;
+  overflow-wrap: anywhere;
+}
+.accountOrder:hover { background: #f4f6ed; }
+.orderIdentity, .orderAmount { display: grid; gap: .2rem; }
+.orderIdentity time { color: var(--muted); font-size: .82rem; }
+.orderAmount { justify-items: end; text-align: right; font-variant-numeric: tabular-nums; }
+.orderAmount .badge { font-size: .73rem; line-height: 1.3; }
 @media (min-width: 760px) {
   .accountDetails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .accountSummary { grid-column: 1 / -1; }
+  .accountDetails:has(details[open]) { align-items: start; }
+  .accountSummary { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .accountActions { justify-content: flex-end; }
 }
 .grid { display: grid; gap: 1.2rem; align-items: start; }
 @media (min-width: 760px) {

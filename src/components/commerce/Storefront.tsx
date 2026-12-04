@@ -3,6 +3,7 @@ import type { AccountOrder } from "../../lib/commerce/database";
 import "server-only";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { catalog, content } from "../../lib/commerce/catalog";
 import { configured, sessionClient, verifiedUser } from "../../lib/commerce/supabase";
@@ -130,11 +131,21 @@ function AccountOrders({ list, locale, page }: { list: AccountOrder[]; locale: L
       <p>{en ? "No orders to show." : "Belum ada pesanan untuk ditampilkan."}</p>
       {page === 0 && <div><Button asChild variant="outline"><Link href={localPath(locale, "/shop")}>{en ? "Browse products" : "Jelajahi produk"}</Link></Button></div>}
     </div>}
-    {list.slice(0, 30).map((order) => <article className={styles.panel + " " + styles.row} key={order.id}>
-      <Link className="text-link" href={account + "/orders/" + order.id}>{en ? "Order" : "Pesanan"} #{order.number}</Link>
-      <span className={styles.badge}>{statusLabel(order.state, locale)}</span>
-      <strong>{money(order.total, locale)}</strong><span>{formatDate(order.created_at, locale)}</span>
-    </article>)}
+    {list.length > 0 && <ul className={styles.accountOrderList}>
+      {list.slice(0, 30).map((order) => <li key={order.id}>
+        <Link className={styles.accountOrder} href={account + "/orders/" + order.id}>
+          <div className={styles.orderIdentity}>
+            <strong>{en ? "Order" : "Pesanan"} #{order.number}</strong>
+            <time dateTime={order.created_at}>{formatDate(order.created_at, locale)}</time>
+          </div>
+          <div className={styles.orderAmount}>
+            <span className={styles.badge}>{statusLabel(order.state, locale)}</span>
+            <strong>{money(order.total, locale)}</strong>
+          </div>
+          <ChevronRight aria-hidden size={17} />
+        </Link>
+      </li>)}
+    </ul>}
     {(page > 0 || list.length > 30) && <nav className={styles.row} aria-label={en ? "Order pages" : "Halaman pesanan"}>
       {page > 0 && <Link href={account + "?page=" + (page - 1) + "#pesanan-saya"} className="text-link">{en ? "Previous" : "Sebelumnya"}</Link>}
       {list.length > 30 && <Link href={account + "?page=" + (page + 1) + "#pesanan-saya"} className="text-link">{en ? "Next" : "Berikutnya"}</Link>}
@@ -205,7 +216,7 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
     ]);
     const profile = value(profileResult);
     const details = profile && { ...profile, shipping: savedShipping.safeParse(profile.shipping).data ?? null };
-    return <main id="main-content" tabIndex={-1} className={styles.page}>
+    return <main id="main-content" tabIndex={-1} className={styles.page + " " + styles.accountPage}>
       <AccountDetails locale={locale} profile={details} email={user.email_confirmed_at ? user.email ?? "" : ""} phone={phone} />
       <AccountOrders list={value(orderResult) ?? []} locale={locale} page={page} />
     </main>;

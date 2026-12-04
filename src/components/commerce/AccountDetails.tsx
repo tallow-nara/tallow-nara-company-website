@@ -56,9 +56,9 @@ function AddressEditor({ locale, initial, name, phone }: {
     }
   }
 
-  return <section className={styles.panel + " " + styles.stack} aria-labelledby="shipping-heading">
+  return <section className={styles.accountPanel} aria-labelledby="shipping-heading">
     <h2 id="shipping-heading"><MapPin aria-hidden size={20} />{en ? "Shipping address" : "Alamat pengiriman"}</h2>
-    {shipping ? <div>
+    {shipping ? <div className={styles.accountAddress}>
       <strong>{shipping.recipient.name}</strong>
       <p>{shipping.recipient.address}<br />{shipping.destination.label}</p>
     </div> : <p>{en ? "Save an address to fill in delivery details at checkout." : "Simpan alamat untuk mengisi detail pengiriman saat checkout."}</p>}
@@ -117,16 +117,18 @@ export default function AccountDetails({ locale, profile, email, phone }: {
 
   return <div className={styles.accountDetails}>
     <header className={styles.accountSummary}>
-      <p className="eyebrow">{en ? "My account" : "Akun saya"}</p>
-      <h1>{en ? "Hello, " : "Halo, "}{greeting}</h1>
-      {(phone || email) && <p>{phone || email}</p>}
-      <div className={styles.row}>
+      <div className={styles.accountIdentity}>
+        <p className="eyebrow">{en ? "My account" : "Akun saya"}</p>
+        <h1>{en ? "Hello, " : "Halo, "}{greeting}</h1>
+        {(phone || email) && <p>{phone || email}</p>}
+      </div>
+      <div className={styles.accountActions}>
+        <Button asChild><a href="#pesanan-saya">{en ? "View my orders" : "Lihat pesanan saya"}<ArrowDown aria-hidden size={16} /></a></Button>
         <Logout locale={locale} next={localPath(locale, "/account")} />
-        <Button asChild variant="link"><a href="#pesanan-saya">{en ? "View my orders" : "Lihat pesanan saya"}<ArrowDown aria-hidden size={16} /></a></Button>
       </div>
     </header>
     <AddressEditor locale={locale} initial={profile?.shipping ?? null} name={name} phone={phone} />
-    <section className={styles.panel + " " + styles.stack} aria-labelledby="profile-heading">
+    <section className={styles.accountPanel} aria-labelledby="profile-heading">
       <h2 id="profile-heading"><UserRound aria-hidden size={20} />{en ? "Personal details" : "Data diri"}</h2>
       <dl className={styles.accountData}>
         <div><dt>{en ? "Name" : "Nama"}</dt><dd>{name || "—"}</dd></div>
