@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { FileText, Images, Landmark, Languages, Layers, Package, QrCode, Save, Truck, Upload } from "lucide-react";
 import { AdminFormSection } from "@/components/admin/admin-form-section";
 import { adminSections } from "@/lib/commerce/admin-navigation";
-import { api, errorLabel, isTestVariant } from "../../lib/commerce/ui";
+import { api, courierCodes, courierLabel, errorLabel, isTestVariant } from "../../lib/commerce/ui";
 import { AdminDisclosure, AdminField as Field, AdminNotice as Notice } from "@/components/admin/admin-controls";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -289,14 +289,17 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
       qris_image: image, qris_merchant: fields.get("qris_merchant"), bank_name: fields.get("bank_name"),
       bank_number: fields.get("bank_number"), bank_holder: fields.get("bank_holder"),
       origin_id: origin?.id ?? null, origin_label: origin?.label ?? "",
-      couriers: textValue(fields, "couriers").toLowerCase().split(",").map((item) => item.trim()).filter(Boolean),
+      couriers: fields.getAll("couriers"), pickup_address: textValue(fields, "pickup_address"),
     };
   }
   return <div className="admin-editor" onChange={() => setSaved(false)}>
     <AdminFormSection icon={<Truck />} title="Pengiriman" description="Lokasi asal dan kurir digunakan untuk menghitung ongkir saat checkout.">
       <DestinationSearch selected={origin} onSelect={(destination) => { setOrigin(destination); setSaved(false); }} locale="id" admin />
-      <Field label="Kode kurir RajaOngkir" hint="Pisahkan setiap kode dengan koma, misalnya jne, jnt.">
-        <Input name="couriers" form="store-settings" defaultValue={settings.couriers?.join(", ")} />
+      <fieldset><legend>Kurir aktif</legend>{courierCodes.map(code => <label key={code} className="mr-4 inline-flex items-center gap-2">
+        <input type="checkbox" name="couriers" value={code} form="store-settings" defaultChecked={settings.couriers?.includes(code)} />{courierLabel(code)}
+      </label>)}</fieldset>
+      <Field label="Alamat self pick up" hint="Isi alamat untuk mengaktifkan pengambilan di toko. Kosongkan untuk menonaktifkannya.">
+        <Textarea name="pickup_address" form="store-settings" maxLength={500} defaultValue={settings.pickup_address ?? ""} />
       </Field>
     </AdminFormSection>
     <form id="store-settings" className="admin-editor" onSubmit={(event) => submit(event, payload)}>

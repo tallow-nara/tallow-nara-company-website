@@ -31,12 +31,19 @@ export function money(amount: number, locale: Locale) {
   }).format(amount);
 }
 
+export const courierCodes = ["jnt", "lion", "wahana"] as const;
+export function courierLabel(code: string) {
+  const labels: Record<string, string> = { jnt: "JNT", lion: "LION Parcel", wahana: "Wahana", pickup: "Self pick up" };
+  return labels[code] ?? code.toUpperCase();
+}
+
 export const orderStates = {
   awaiting_payment: ["Menunggu pembayaran", "Awaiting payment"],
   in_review: ["Menunggu verifikasi", "Awaiting verification"],
   proof_requested: ["Bukti baru diminta", "New proof requested"],
   expired: ["Kedaluwarsa", "Expired"],
   paid: ["Lunas", "Paid"],
+  picked_up: ["Sudah diambil", "Picked up"],
   shipped: ["Dikirim", "Shipped"],
 } satisfies Record<OrderState, [string, string]>;
 
@@ -58,8 +65,9 @@ const errors: Record<string, [string, string]> = {
   admin_password_invalid: ["Kata sandi admin Anda tidak cocok.", "Your admin password did not match."],
   invalid_input: ["Periksa kembali isian Anda.", "Check the information you entered."],
   invalid_file: ["File bukti tidak valid. Periksa format dan ukurannya.", "Check the file format and size."],
+  pickup_unavailable: ["Self pick up belum tersedia. Pilih pengiriman dengan kurir.", "Self pick up is unavailable. Choose courier delivery."],
   shipping_unavailable: ["Ongkir gagal dimuat. Coba lagi.", "Shipping rates could not be loaded. Try again."],
-  quote_changed: ["Harga atau ongkir berubah. Periksa kembali total.", "The price or shipping rate changed. Review the new total."],
+  quote_changed: ["Detail pesanan berubah. Periksa kembali layanan dan total.", "Order details changed. Review the service and total."],
   stock_unavailable: ["Stok berubah. Periksa kembali keranjang.", "Availability changed. Review your cart."],
   payment_unavailable: ["Metode pembayaran ini belum tersedia.", "This payment method is unavailable."],
   cart_limit: ["Berat atau nilai keranjang melampaui batas pengiriman.", "The cart exceeds the shipping weight or value limit."],

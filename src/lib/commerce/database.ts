@@ -137,7 +137,7 @@ export type Database = {
       };
       manage_shop_order: {
         Args: {
-          p_order: string; p_actor: string; p_action: "approve" | "request_proof" | "ship";
+          p_order: string; p_actor: string; p_action: "approve" | "request_proof" | "ship" | "collect";
           p_proof: string | null; p_reason: string | null; p_tracking: Tracking | null;
         };
         Returns: undefined;

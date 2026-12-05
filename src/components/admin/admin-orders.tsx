@@ -16,7 +16,7 @@ import { AdminEmpty, AdminPage, OrderBadge } from "./admin-page";
 
 const queues = [
   { state: "in_review", title: "Menunggu verifikasi", icon: ClipboardCheck, tone: "amber" },
-  { state: "paid", title: "Siap dikirim", icon: PackageCheck, tone: "green" },
+  { state: "paid", title: "Siap diproses", icon: PackageCheck, tone: "green" },
   { state: "shipped", title: "Sudah dikirim", icon: Truck, tone: "blue" },
 ] as const;
 const pageSize = 30;

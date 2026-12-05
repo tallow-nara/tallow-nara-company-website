@@ -48,7 +48,7 @@ export function PublicationBadge({ published }: { published: boolean }) {
 export function OrderBadge({ state }: { state: OrderState }) {
   const tone = {
     awaiting_payment: "neutral", in_review: "amber", proof_requested: "rose",
-    expired: "neutral", paid: "green", shipped: "blue",
+    expired: "neutral", paid: "green", shipped: "blue", picked_up: "green",
   }[state];
   return <Badge variant="outline" className="admin-status" data-tone={tone}>{statusLabel(state, "id")}</Badge>;
 }

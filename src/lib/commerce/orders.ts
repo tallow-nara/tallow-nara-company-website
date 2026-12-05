@@ -23,7 +23,7 @@ export async function shopSettings(db: ShopDatabase) {
   return settings.details;
 }
 
-export async function getQuote(db: ShopDatabase, items: CartItem[], destination: number): Promise<Quote> {
+export async function getQuote(db: ShopDatabase, items: CartItem[], destination: number | null): Promise<Quote> {
   const variants = value(await db.from("catalog_variants")
     .select("id,label,label_en,stock,reserved,price,weight_grams,catalog_products!inner(published)")
     .eq("active", true).eq("catalog_products.published", true).in("id", items.map(({ id }) => id)));
@@ -38,10 +38,16 @@ export async function getQuote(db: ShopDatabase, items: CartItem[], destination:
   }
   if (subtotal > 2000000000 || weight > 100000) throw new ShopError("cart_limit", 409);
   const settings = await shopSettings(db);
-  if (!settings.origin_id) throw new ShopError("shipping_unavailable", 503);
   const methods: PaymentMethod[] = [];
   if (settings.qris_image && settings.qris_merchant) methods.push("qris");
   if (settings.bank_name && settings.bank_number && settings.bank_holder) methods.push("transfer");
+  if (destination === null) {
+    const address = settings.pickup_address?.trim();
+    if (!address) throw new ShopError("pickup_unavailable", 409);
+    return { subtotal, weight, methods, origin: null, pickup_address: address,
+      options: [{ id: "pickup", courier: "pickup", service: "", cost: 0, etd: "" }] };
+  }
+  if (!settings.origin_id) throw new ShopError("shipping_unavailable", 503);
   return { subtotal, weight, methods, options: await rates(settings, destination, weight), origin: settings.origin_id };
 }
 

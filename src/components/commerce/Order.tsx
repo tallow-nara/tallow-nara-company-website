@@ -9,7 +9,7 @@ import { OrderBadge } from "@/components/admin/admin-page";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import Image from "next/image";
-import { api, errorLabel, formatDate, localPath, money, paymentLabel, statusLabel } from "../../lib/commerce/ui";
+import { courierLabel, api, errorLabel, formatDate, localPath, money, paymentLabel, statusLabel } from "../../lib/commerce/ui";
 import { site, whatsappUrl } from "../../data/site";
 import { Field, Notice } from "./Fields";
 import { AdminDisclosure, AdminField, AdminNotice } from "@/components/admin/admin-controls";
@@ -157,8 +157,13 @@ function AdminDecision({ order, proof }: { order: OrderDetailRow; proof?: ProofR
     </div>
   </form>;
 
+  if (order.state === "paid" && order.shipping.courier === "pickup") return <form onSubmit={submit}>
+    <AdminNotice>{error}</AdminNotice>
+    <Button type="submit" value="collect" disabled={busy}>Tandai sudah diambil</Button>
+  </form>;
+
   if (order.state === "paid") return <form className={styles.form} onSubmit={submit}>
-    <AdminField label="Kurir"><Input name="courier" defaultValue={order.shipping.courier.toUpperCase()} required maxLength={120} /></AdminField>
+    <AdminField label="Kurir"><Input name="courier" defaultValue={courierLabel(order.shipping.courier)} required maxLength={120} /></AdminField>
     <AdminField label="Nomor resi"><Input name="number" required maxLength={120} /></AdminField>
     <AdminNotice>{error}</AdminNotice>
     <div><Button type="submit" value="ship" disabled={busy}>Tandai dikirim</Button></div>
@@ -220,16 +225,17 @@ export function OrderDetail({ order, locale, admin = false }: { order: OrderDeta
         <div className={admin ? "order-line grand-total" : styles.orderTotal}><strong>{en ? "Order total" : "Total pesanan"}</strong><strong>{money(order.total, locale)}</strong></div>
         {admin ? <Separator /> : <hr className={styles.divider} />}
         <h3>{admin && <Truck size={17} aria-hidden />}{en ? "Delivery" : "Pengiriman"}</h3>
-        <p>{shipping.courier.toUpperCase()} {shipping.service}{shipping.etd && " · " + shipping.etd}</p>
+        <p>{courierLabel(shipping.courier)} {shipping.service}{shipping.etd && " · " + shipping.etd}</p>
         <p>{order.recipient.name} · {order.recipient.phone}</p>
-        <p>{order.recipient.address}<br />{shipping.destination.label}</p>
+        {shipping.courier === "pickup" ? <p>{en ? "Pickup address" : "Alamat pengambilan"} · {shipping.pickup_address}</p>
+          : <p>{order.recipient.address}<br />{shipping.destination?.label}</p>}
         {order.recipient.note && <p>{order.recipient.note}</p>}
         {order.tracking && <Badge {...(admin ? { variant: "secondary" as const, className: "h-auto whitespace-normal" } : { className: styles.badge })}>{en ? "Tracking number" : "Nomor resi"} · {order.tracking.courier} {order.tracking.number}</Badge>}
         {admin && order.order_events.length > 0 && <AdminDisclosure title="Riwayat keputusan">
           <ul className="order-events">{[...order.order_events].sort((a, b) => b.id - a.id).map((entry) => <li key={entry.id}>
             {formatDate(entry.created_at, locale)} · {{
               proof_submitted: "Bukti diunggah", approve: "Pembayaran disetujui", request_proof: "Bukti ulang diminta",
-              ship: "Pesanan dikirim", expire: "Pesanan kedaluwarsa",
+              ship: "Pesanan dikirim", collect: "Pesanan sudah diambil", expire: "Pesanan kedaluwarsa",
             }[entry.action]}{entry.reason && " · " + entry.reason}{entry.actor_id && " · " + entry.actor_id}
           </li>)}</ul>
         </AdminDisclosure>}

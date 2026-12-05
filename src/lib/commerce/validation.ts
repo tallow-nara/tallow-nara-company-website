@@ -14,7 +14,7 @@ export const phone = z.string().trim().transform((value) => {
 export const items = z.array(z.object({ id: uuid, quantity: z.number().int().min(1).max(30) }))
   .min(1).max(30).refine((list) => new Set(list.map((item) => item.id)).size === list.length);
 export const destination = z.object({ id: z.number().int().positive(), label: text(350), postal_code: z.string().max(12) });
-export const quote = z.object({ items, destination: destination.shape.id });
+export const quote = z.object({ items, destination: destination.shape.id.nullable() });
 const shippingRate = z.object({
   id: z.string(),
   courier: z.string(),
@@ -27,17 +27,23 @@ export const quoteResponse = z.object({
   weight: z.number().int().positive(),
   methods: z.array(method),
   options: z.array(shippingRate),
-  origin: z.number().int().positive(),
+  origin: z.number().int().positive().nullable(),
+  pickup_address: text(500).optional(),
 });
 export const pendingCheckout = z.object({ key: z.string(), id: uuid });
-export const order = z.object({
-  items, destination, locale, method, request_id: uuid, rate_id: text(120),
+export const deliveryRecipient = z.object({ name: text(100), phone, address: text(500), note: z.string().trim().max(250) });
+export const pickupRecipient = deliveryRecipient.extend({ address: z.literal("").default("") });
+const orderBase = z.object({
+  items, locale, method, request_id: uuid, rate_id: text(120),
   subtotal: z.number().int().positive(), shipping_cost: z.number().int().nonnegative(),
-  recipient: z.object({ name: text(100), phone, address: text(500), note: z.string().trim().max(250) }),
 });
+export const order = z.union([
+  orderBase.extend({ destination, recipient: deliveryRecipient }),
+  orderBase.extend({ destination: z.null(), recipient: pickupRecipient, rate_id: z.literal("pickup"), shipping_cost: z.literal(0), pickup_address: text(500) }),
+]);
 
 export const accountName = text(100);
-export const savedShipping = z.object({ destination, recipient: order.shape.recipient });
+export const savedShipping = z.object({ destination, recipient: deliveryRecipient });
 export const proofMime = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 export const mediaMime = z.enum(["image/jpeg", "image/png", "image/webp"]);
 

@@ -54,15 +54,16 @@ export type ShopSettings = {
   bank_holder?: string;
   origin_id?: number | null;
   origin_label?: string;
+  pickup_address?: string;
   couriers?: string[];
 };
 export type Quote = z.infer<typeof quoteResponse>;
 export type ShippingRate = Quote["options"][number];
-export type OrderShipping = ShippingRate & { origin_id: number; destination: Destination };
+export type OrderShipping = ShippingRate & { origin_id: number | null; destination: Destination | null; pickup_address?: string };
 export type OrderPayment =
   | { method: "qris"; image: string; merchant: string }
   | { method: "transfer"; number: string; bank: string; holder: string };
-export type OrderState = "awaiting_payment" | "in_review" | "proof_requested" | "expired" | "paid" | "shipped";
-export type OrderAction = "proof_submitted" | "approve" | "request_proof" | "ship" | "expire";
+export type OrderState = "awaiting_payment" | "in_review" | "proof_requested" | "expired" | "paid" | "shipped" | "picked_up";
+export type OrderAction = "proof_submitted" | "approve" | "request_proof" | "ship" | "collect" | "expire";
 export type OrderLine = CartItem & { name: string; label: string; sku: string; price: number; weight_grams: number };
 export type Tracking = { courier: string; number: string };
