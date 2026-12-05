@@ -6,8 +6,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { catalog, content } from "../../lib/commerce/catalog";
-import { configured, sessionClient, verifiedUser } from "../../lib/commerce/supabase";
-import { readOrder, value } from "../../lib/commerce/orders";
+import { backend, configured, sessionClient, verifiedUser } from "../../lib/commerce/supabase";
+import { readOrder, shopSettings, value } from "../../lib/commerce/orders";
 import { accountDestination, localPath, money, statusLabel, formatDate } from "../../lib/commerce/ui";
 import { savedShipping } from "../../lib/commerce/validation";
 import { pageMetadata } from "../../lib/seo";
@@ -202,10 +202,10 @@ export async function Storefront({ locale, routes = [], searchParams }: { locale
       .eq("user_id", user.id).maybeSingle();
     const phone = user.phone_confirmed_at && user.phone ? "+" + user.phone.replace(/^\+/, "") : "";
     if (section === "checkout") {
-      const [products, profileResult] = await Promise.all([catalog(locale), profileQuery]);
+      const [products, profileResult, settings] = await Promise.all([catalog(locale), profileQuery, shopSettings(backend())]);
       const profile = value(profileResult);
       return <Page title="Checkout">
-        <Checkout catalog={products} locale={locale} phone={phone} name={profile?.display_name} shipping={savedShipping.safeParse(profile?.shipping).data} />
+        <Checkout pickupAddress={settings.pickup_address ?? ""} catalog={products} locale={locale} phone={phone} name={profile?.display_name} shipping={savedShipping.safeParse(profile?.shipping).data} />
       </Page>;
     }
     const page = Math.min(99999, Math.max(0, Number.parseInt(String(query?.page ?? ""), 10) || 0));

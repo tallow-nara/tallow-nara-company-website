@@ -195,19 +195,20 @@ async function handle(request: Request, { params }: RouteContext<"/api/[...comme
         const db = backend();
         let current;
         try {
-          current = await getQuote(db, input.items, input.destination.id);
+          current = await getQuote(db, input.items, input.destination?.id ?? null);
         } catch (error) {
           const concurrentOrder = await previousOrder();
           if (concurrentOrder) return respond(concurrentOrder);
           throw error;
         }
         const option = current.options.find(({ id }) => id === input.rate_id);
-        if (!option || option.cost !== input.shipping_cost || current.subtotal !== input.subtotal) {
+        if (!option || option.cost !== input.shipping_cost || current.subtotal !== input.subtotal ||
+          (input.destination === null && current.pickup_address !== input.pickup_address)) {
           return respond({ error: "quote_changed", quote: current }, 409);
         }
         const saved = value(await db.rpc("place_shop_order", {
           p_buyer: user.id, p_request: input.request_id, p_items: input.items,
-          p_recipient: input.recipient, p_shipping: { ...option, origin_id: current.origin, destination: input.destination },
+          p_recipient: input.recipient, p_shipping: { ...option, origin_id: current.origin, destination: input.destination, pickup_address: current.pickup_address },
           p_method: input.method, p_subtotal: current.subtotal, p_weight: current.weight, p_locale: input.locale,
         }));
         if (!saved) throw new ShopError("service_unavailable", 503);

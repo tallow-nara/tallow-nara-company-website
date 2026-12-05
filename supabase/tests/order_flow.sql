@@ -27,6 +27,7 @@ declare
   repeated public.shop_orders;
   proof uuid;
   new_proof uuid;
+  pickup jsonb := '{"courier":"pickup","cost":0,"pickup_address":"Toko A","destination":null}';
 begin
   begin
     perform public.place_shop_order(buyer, token, items, '{}', destination, 'qris', 9000, 100, 'en');
@@ -95,6 +96,28 @@ begin
   end;
   assert public.expire_shop_orders() = 1;
   assert (select reserved = 0 and stock = 1 from public.catalog_variants where id = variant_id);
+
+  update public.shop_settings set details = (details - 'origin_id') || '{"pickup_address":"Toko B"}';
+  begin
+    perform public.place_shop_order(buyer, gen_random_uuid(), items, '{}', pickup, 'transfer', 10000, 100, 'id');
+    raise exception 'changed pickup address was accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'quote_changed' then raise; end if;
+  end;
+  pickup := pickup || '{"pickup_address":"Toko B"}';
+  placed := public.place_shop_order(buyer, gen_random_uuid(), items, '{}', pickup, 'transfer', 10000, 100, 'id');
+  update public.shop_settings set details = details - 'pickup_address';
+  assert placed.total = placed.subtotal and placed.shipping->>'pickup_address' = 'Toko B';
+  proof := public.submit_order_proof(placed.id, buyer, 'pickup-proof', 'image/png');
+  perform public.manage_shop_order(placed.id, admin, 'approve', proof, null, null);
+  begin
+    perform public.manage_shop_order(placed.id, admin, 'ship', null, null, null);
+    raise exception 'pickup was marked shipped';
+  exception when raise_exception then
+    if sqlerrm <> 'state_changed' then raise; end if;
+  end;
+  perform public.manage_shop_order(placed.id, admin, 'collect', null, null, null);
+  assert (select state = 'picked_up' and tracking is null from public.shop_orders where id = placed.id);
 end;
 $$;
 

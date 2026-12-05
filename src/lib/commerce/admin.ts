@@ -6,10 +6,10 @@ import { id, slug, text, uuid, mediaMime, inspectFile } from "./validation";
 import { publicDatabase } from "./supabase";
 import { ShopError } from "./shipping";
 import { value, shopSettings } from "./orders";
-import { isTestVariant } from "./ui";
+import { courierCodes, isTestVariant } from "./ui";
 
 const kind = z.enum(["achievement", "testimonial", "article"]);
-const orderState = z.enum(["awaiting_payment", "in_review", "proof_requested", "expired", "paid", "shipped"]);
+const orderState = z.enum(["awaiting_payment", "in_review", "proof_requested", "expired", "paid", "shipped", "picked_up"]);
 const image = z.string().max(700).refine((path) => {
   if (!path) return true;
   if (/^\/images\/[\w/-]+\.(?:webp|png|jpe?g)$/i.test(path)) return true;
@@ -47,11 +47,13 @@ const settings = z.object({
   qris_image: image, qris_merchant: strings(120), bank_name: strings(120),
   bank_number: z.string().regex(/^\d{0,35}$/), bank_holder: strings(180),
   origin_id: z.number().int().positive().nullable(), origin_label: strings(350),
-  couriers: z.array(z.string().regex(/^[a-z0-9_]+$/).max(25)).max(12).transform((codes) => [...new Set(codes)]),
+  pickup_address: strings(500),
+  couriers: z.array(z.enum(courierCodes)).max(3).transform((codes) => [...new Set(codes)]),
 });
 const decision = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), proof: uuid }),
   z.object({ action: z.literal("request_proof"), proof: uuid, reason: text(1000) }),
+  z.object({ action: z.literal("collect") }),
   z.object({ action: z.literal("ship"), courier: text(120), number: text(120) }),
 ]);
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { courierCodes } from "./ui.ts";
 import { z } from "zod";
 import type { Destination, ShippingRate, ShopSettings } from "./types";
 
@@ -53,10 +54,11 @@ export async function destinations(query: string): Promise<Destination[]> {
 }
 
 export async function rates(settings: ShopSettings, destination: number, weight: number): Promise<ShippingRate[]> {
-  if (!settings.origin_id || !settings.couriers?.length) {
+  const active = courierCodes.filter(code => settings.couriers?.includes(code));
+  if (!settings.origin_id || !active.length) {
     throw new ShopError("shipping_unavailable", 503);
   }
-  const responses = await Promise.allSettled(settings.couriers.map((courier) =>
+  const responses = await Promise.allSettled(active.map((courier) =>
     shippingRequest("calculate/domestic-cost", {
       method: "POST",
       body: new URLSearchParams({
@@ -73,7 +75,7 @@ export async function rates(settings: ShopSettings, destination: number, weight:
     const parsed = providerRate.safeParse(entry);
     if (!parsed.success) continue;
     const { code: courier, service, cost, etd } = parsed.data;
-    if (!settings.couriers.includes(courier)) continue;
+    if (!active.some(code => code === courier)) continue;
     const id = courier + ":" + service;
     const previous = options.get(id);
     if (!previous || previous.cost > cost) {
