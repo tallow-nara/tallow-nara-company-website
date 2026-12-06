@@ -2,10 +2,11 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { LoadingStatus } from "@/components/ui/loading-indicator";
 import type { CartRow } from "@/lib/commerce/cart-client";
 import { cartRows, readCart, saveCart, useCart } from "@/lib/commerce/cart-client";
 import type { CatalogProduct, Locale } from "@/lib/commerce/types";
@@ -16,7 +17,7 @@ import styles from "./Commerce.module.css";
 export type CartPageProps = { catalog: CatalogProduct[]; locale: Locale };
 
 export function CartLoading({ locale }: { locale: Locale }) {
-  return <p role="status">{locale === "en" ? "Loading your cart…" : "Memuat keranjang…"}</p>;
+  return <LoadingStatus label={locale === "en" ? "Loading your cart…" : "Memuat keranjang…"} />;
 }
 
 export function EmptyCart({ locale }: { locale: Locale }) {

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { localPath } from "../lib/commerce/ui";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import Icon from "../components/Icon";
 export default async function NotFound() {
   const locale = (await headers()).get("x-tallownara-language") === "en" ? "en" : "id";

@@ -2,7 +2,7 @@ import type { Locale, ContentKind, PublishedContent, QueryParams } from "../../l
 import type { AccountOrder } from "../../lib/commerce/database";
 import "server-only";
 import Image from "next/image";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { ChevronRight } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { catalog, content } from "../../lib/commerce/catalog";

@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { ClipboardList, CreditCard, Truck } from "lucide-react";
 import { OrderBadge } from "@/components/admin/admin-page";
 import { createClient } from "@supabase/supabase-js";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import Image from "next/image";
 import { courierLabel, api, errorLabel, formatDate, localPath, money, paymentLabel, statusLabel } from "../../lib/commerce/ui";
 import { site, whatsappUrl } from "../../data/site";
@@ -15,6 +15,7 @@ import { Field, Notice } from "./Fields";
 import { AdminDisclosure, AdminField, AdminNotice } from "@/components/admin/admin-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ImageWithLoading } from "@/components/ui/image-with-loading";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -22,9 +23,11 @@ import { Textarea } from "@/components/ui/textarea";
 import styles from "./Commerce.module.css";
 
 export function Logout({ locale, next, admin = false }: { locale: Locale; next: string; admin?: boolean }) {
+  const en = locale === "en";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function logout() {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -36,11 +39,11 @@ export function Logout({ locale, next, admin = false }: { locale: Locale; next: 
     }
   }
   if (admin) return <Card><CardContent className="grid gap-4">
-    <div><Button type="button" variant="outline" onClick={logout} disabled={busy}>Keluar</Button></div>
+    <div><Button type="button" variant="outline" onClick={logout} pendingLabel={busy && "Sedang keluar…"}>Keluar</Button></div>
     <AdminNotice>{error}</AdminNotice>
   </CardContent></Card>;
   return <div className={styles.stack}>
-    <div><Button type="button" variant="outline" onClick={logout} disabled={busy}>{locale === "en" ? "Sign out" : "Keluar"}</Button></div>
+    <div><Button type="button" variant="outline" onClick={logout} pendingLabel={busy && (en ? "Signing out…" : "Sedang keluar…")}>{en ? "Sign out" : "Keluar"}</Button></div>
     <Notice>{error}</Notice>
   </div>;
 }
@@ -52,6 +55,7 @@ function ProofUpload({ order, locale }: { order: OrderDetailRow; locale: Locale 
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -86,8 +90,9 @@ function ProofUpload({ order, locale }: { order: OrderDetailRow; locale: Locale 
       <Input type="file" name="proof" accept="image/jpeg,image/png,application/pdf" required disabled={busy} />
     </Field>
     <Notice>{error}</Notice>
-    <div><Button type="submit" disabled={busy}>{busy ? (en ? "Uploading…" : "Mengunggah…") :
-      (en ? "Upload payment proof" : "Unggah bukti pembayaran")}</Button></div>
+    <div><Button type="submit" pendingLabel={busy && (en ? "Uploading…" : "Mengunggah…")}>
+      {en ? "Upload payment proof" : "Unggah bukti pembayaran"}
+    </Button></div>
   </form>;
 }
 
@@ -97,6 +102,7 @@ function ProofPreview({ order, proof, locale, admin }: { order: OrderDetailRow; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function view() {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -111,23 +117,26 @@ function ProofPreview({ order, proof, locale, admin }: { order: OrderDetailRow; 
   return <div className={styles.stack}>
     <div className={styles.row}>
       <span>{formatDate(proof.created_at, locale)}</span>
-      {admin ? <Button type="button" variant="outline" onClick={view} disabled={busy}>Muat bukti</Button>
-        : <Button type="button" variant="outline" onClick={view} disabled={busy}>{en ? "Load proof" : "Muat bukti"}</Button>}
+      <Button type="button" variant="outline" onClick={view} pendingLabel={busy && (en ? "Loading proof…" : "Memuat bukti…")}>
+        {en ? "Load proof" : "Muat bukti"}
+      </Button>
       {link && (admin
         ? <Button asChild variant="link"><a href={link} target="_blank" rel="noopener noreferrer">Buka file</a></Button>
         : <a href={link} target="_blank" rel="noopener noreferrer" className="text-link">{en ? "Open file" : "Buka file"}</a>)}
     </div>
-    {link && proof.mime_type !== "application/pdf" && <Image unoptimized width={420} height={420}
-      className={styles.preview} src={link} alt={en ? "Payment proof" : "Bukti pembayaran"} />}
+    {link && proof.mime_type !== "application/pdf" && <ImageWithLoading key={link} unoptimized loading="eager" width={420} height={420}
+      locale={locale} className={styles.preview} src={link} alt={en ? "Payment proof" : "Bukti pembayaran"} />}
     {admin ? <AdminNotice>{error}</AdminNotice> : <Notice>{error}</Notice>}
   </div>;
 }
 
 function AdminDecision({ order, proof }: { order: OrderDetailRow; proof?: ProofRow }) {
-  const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState("");
+  const busy = pendingAction !== "";
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const action = submitter instanceof HTMLButtonElement ? submitter.value : "";
     if (!action) return;
@@ -136,14 +145,14 @@ function AdminDecision({ order, proof }: { order: OrderDetailRow; proof?: ProofR
       setError("Tulis alasan permintaan bukti ulang.");
       return;
     }
-    setBusy(true);
+    setPendingAction(action);
     setError("");
     try {
       await api("admin/orders/" + order.id, { ...fields, action, proof: proof?.id });
       window.location.reload();
     } catch (failure) {
       setError(errorLabel(failure, "id"));
-      setBusy(false);
+      setPendingAction("");
     }
   }
 
@@ -152,21 +161,22 @@ function AdminDecision({ order, proof }: { order: OrderDetailRow; proof?: ProofR
     <AdminField label="Alasan jika meminta bukti ulang"><Textarea name="reason" maxLength={1000} /></AdminField>
     <AdminNotice>{error}</AdminNotice>
     <div className={styles.row}>
-      <Button type="submit" value="approve" disabled={busy}>Setujui pembayaran</Button>
-      <Button type="submit" variant="outline" value="request_proof" disabled={busy}>Minta bukti ulang</Button>
+      <Button type="submit" value="approve" disabled={busy} pendingLabel={pendingAction === "approve" && "Menyetujui pembayaran…"}>Setujui pembayaran</Button>
+      <Button type="submit" variant="outline" value="request_proof" disabled={busy}
+        pendingLabel={pendingAction === "request_proof" && "Meminta bukti ulang…"}>Minta bukti ulang</Button>
     </div>
   </form>;
 
   if (order.state === "paid" && order.shipping.courier === "pickup") return <form onSubmit={submit}>
     <AdminNotice>{error}</AdminNotice>
-    <Button type="submit" value="collect" disabled={busy}>Tandai sudah diambil</Button>
+    <Button type="submit" value="collect" pendingLabel={pendingAction === "collect" && "Mengonfirmasi pengambilan…"}>Tandai sudah diambil</Button>
   </form>;
 
   if (order.state === "paid") return <form className={styles.form} onSubmit={submit}>
     <AdminField label="Kurir"><Input name="courier" defaultValue={courierLabel(order.shipping.courier)} required maxLength={120} /></AdminField>
     <AdminField label="Nomor resi"><Input name="number" required maxLength={120} /></AdminField>
     <AdminNotice>{error}</AdminNotice>
-    <div><Button type="submit" value="ship" disabled={busy}>Tandai dikirim</Button></div>
+    <div><Button type="submit" value="ship" pendingLabel={pendingAction === "ship" && "Menyimpan pengiriman…"}>Tandai dikirim</Button></div>
   </form>;
 }
 

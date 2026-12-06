@@ -54,8 +54,9 @@ export function DestinationSearch({ locale, onSelect, selected, admin = false, d
         <Input ref={searchRef} placeholder={admin ? undefined : (en ? "e.g. Cibinong" : "Mis. Cibinong")} value={query} onChange={(event) => { setQuery(event.target.value); setResults(null); }}
           minLength={3} maxLength={100} required disabled={busy || disabled} />
       </FormField>
-      <div><Button type="submit" variant="outline" disabled={busy || disabled || query.trim().length < 3}>
-        {busy ? (en ? "Searching…" : "Mencari…") : (en ? "Find destination" : "Cari lokasi")}
+      <div><Button type="submit" variant="outline" disabled={disabled || query.trim().length < 3}
+        pendingLabel={busy && (en ? "Searching…" : "Mencari…")}>
+        {en ? "Find destination" : "Cari lokasi"}
       </Button></div>
     </form>
     <FormNotice>{error}</FormNotice>

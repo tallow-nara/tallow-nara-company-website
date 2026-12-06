@@ -28,7 +28,8 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
   const [identifier, setIdentifier] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"submit" | "resend" | null>(null);
+  const busy = pending !== null;
   const [verificationNeeded, setVerificationNeeded] = useState(false);
   const verificationMessage = channel === "email"
     ? en
@@ -47,8 +48,9 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
-    setBusy(true);
+    setPending("submit");
     setError("");
     setVerificationNeeded(false);
     try {
@@ -58,6 +60,7 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
         setMessage(en
           ? "If the account exists, a reset link will arrive by email. Open it in this browser."
           : "Jika akun terdaftar, tautan pemulihan akan dikirim lewat email. Buka tautannya di browser ini.");
+        setPending(null);
         return;
       }
       const data = await api<{ verified: boolean }>("auth/" + mode, {
@@ -67,24 +70,25 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
       if (mode === "register" && !data.verified) {
         setMode("verify");
         setMessage(verificationMessage);
+        setPending(null);
       } else {
         window.location.assign(next);
       }
     } catch (failure) {
       setError(errorLabel(failure, locale));
       setVerificationNeeded(!admin && mode === "login" && failure instanceof Error && failure.message === "unverified");
-    } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
   async function resend() {
+    if (busy) return;
     if (channel === "whatsapp") {
       switchMode("register");
       setMessage(en ? "Enter your password and submit again to request a WhatsApp code." : "Masukkan kata sandi dan kirim ulang formulir untuk meminta kode WhatsApp.");
       return;
     }
-    setBusy(true);
+    setPending("resend");
     setError("");
     try {
       await api("auth/resend", { channel, identifier });
@@ -92,7 +96,7 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
     } catch (failure) {
       setError(errorLabel(failure, locale));
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
@@ -101,6 +105,12 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
     register: en ? "Create account" : "Daftar",
     verify: en ? "Verify account" : "Verifikasi akun",
     reset: en ? "Send reset link" : "Kirim tautan pemulihan",
+  };
+  const pendingLabel = {
+    login: en ? "Signing in…" : "Sedang masuk…",
+    register: en ? "Creating account…" : "Membuat akun…",
+    verify: en ? "Verifying account…" : "Memverifikasi akun…",
+    reset: en ? "Sending reset link…" : "Mengirim tautan pemulihan…",
   };
 
   const FormField = admin ? AdminField : Field;
@@ -120,22 +130,22 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
       {mode === "verify" ? <>
         <p>{identifier}</p>
         <FormField label={en ? "Six-digit verification code" : "Kode verifikasi enam digit"}>
-          <Input name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
+          <Input name="token" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required disabled={busy} />
         </FormField>
       </> : <>
         <FormField label={channel === "email" ? "Email" : en ? "WhatsApp number" : "Nomor WhatsApp"}>
           <Input type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"}
-            value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
+            value={identifier} onChange={(event) => setIdentifier(event.target.value)} required disabled={busy} />
         </FormField>
         {mode !== "reset" && <FormField label={en ? "Password" : "Kata sandi"}>
           <Input name="password" type="password" minLength={mode === "register" ? 8 : undefined}
-            maxLength={72} autoComplete={mode === "register" ? "new-password" : "current-password"} required />
+            maxLength={72} autoComplete={mode === "register" ? "new-password" : "current-password"} required disabled={busy} />
         </FormField>}
       </>}
       <FormNotice>{error}</FormNotice>
       {message && (admin ? <AdminNotice error={false}>{message}</AdminNotice> : <p role="status">{message}</p>)}
       <div className={styles.row}>
-        <Button type="submit" disabled={busy}>{submitLabel[mode]}</Button>
+        <Button type="submit" disabled={busy} pendingLabel={pending === "submit" && pendingLabel[mode]}>{submitLabel[mode]}</Button>
         {admin && mode === "login" && <button type="button" className="text-link" disabled={busy} onClick={() => switchMode("reset")}>
           {en ? "Forgot your password?" : "Lupa kata sandi?"}
         </button>}
@@ -143,7 +153,8 @@ export default function AccountForm({ locale, next, admin = false, startRecovery
           {submitLabel.login}
         </Button>}
         {mode === "verify" && <>
-          <Button type="button" variant="outline" onClick={resend} disabled={busy}>{channel === "email" ? (en ? "Resend confirmation email" : "Kirim ulang email konfirmasi") :
+          <Button type="button" variant="outline" onClick={resend} disabled={busy}
+            pendingLabel={pending === "resend" && (en ? "Sending email…" : "Mengirim email…")}>{channel === "email" ? (en ? "Resend confirmation email" : "Kirim ulang email konfirmasi") :
             (en ? "Request another code" : "Minta kode baru")}</Button>
           <Button type="button" variant="link" onClick={() => switchMode("login")} disabled={busy}>{submitLabel.login}</Button>
         </>}

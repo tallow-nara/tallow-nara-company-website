@@ -18,7 +18,7 @@ function SaveFeedback({ busy, saved, error, locale }: { busy: boolean; saved: bo
   return <>
     <Notice>{error}</Notice>
     <div className={styles.row}>
-      <Button type="submit" disabled={busy}>{busy ? (en ? "Saving…" : "Menyimpan…") : (en ? "Save changes" : "Simpan perubahan")}</Button>
+      <Button type="submit" pendingLabel={busy && (en ? "Saving…" : "Menyimpan…")}>{en ? "Save changes" : "Simpan perubahan"}</Button>
       {saved && <p role="status">{en ? "Changes saved." : "Perubahan disimpan."}</p>}
     </div>
   </>;

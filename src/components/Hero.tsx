@@ -1,6 +1,6 @@
 import type { Locale } from "../lib/commerce/types";
 import Image from "next/image";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { localPath } from "../lib/commerce/ui";
 import Icon from "./Icon";
 import Doodle from "./Doodle";

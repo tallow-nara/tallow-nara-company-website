@@ -258,6 +258,7 @@
   border-radius: 50%;
 }
 .lightboxImage {
+  position: relative;
   height: min(67dvh, 650px);
   border-radius: 3px;
   display: flex;

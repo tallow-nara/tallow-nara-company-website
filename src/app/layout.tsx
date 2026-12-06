@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { JsonLd } from "../components/Breadcrumbs";
 import { site, isIndexable } from "../data/site";
+import { NavigationProgress } from "@/components/ui/navigation-progress";
 
 const fraunces = localFont({
   src: [
@@ -50,12 +51,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} className={`${fraunces.variable} ${nunito.variable}`}>
       <body data-admin={admin ? "" : undefined}>
-        <a href="#main-content" className="skip-link">
-          {locale === "en" ? "Skip to content" : "Langsung ke konten"}
-        </a>
-        {!admin && <Navbar locale={locale} />}
-        {children}
-        {!admin && <Footer locale={locale} />}
+        <NavigationProgress label={locale === "en" ? "Loading page…" : "Memuat halaman…"}>
+          <a href="#main-content" className="skip-link">
+            {locale === "en" ? "Skip to content" : "Langsung ke konten"}
+          </a>
+          {!admin && <Navbar locale={locale} />}
+          {children}
+          {!admin && <Footer locale={locale} />}
+        </NavigationProgress>
         {!admin && <JsonLd
           data={{
             "@context": "https://schema.org",

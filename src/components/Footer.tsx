@@ -1,5 +1,5 @@
 import type { Locale } from "../lib/commerce/types";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { site, whatsappUrl } from "../data/site";
 import { localPath, navigationFor } from "../lib/commerce/ui";
 import Icon from "./Icon";

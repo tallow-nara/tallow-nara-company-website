@@ -2,7 +2,7 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { api, errorLabel } from "@/lib/commerce/ui";
 import { AdminField as Field, AdminNotice as Notice } from "@/components/admin/admin-controls";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ export default function RecoveryPasswordForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     const password = form.get("password");
     if (password !== form.get("confirmation")) {
@@ -42,6 +43,6 @@ export default function RecoveryPasswordForm() {
     <Field label="Kata sandi baru"><Input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
     <Field label="Ulangi kata sandi baru"><Input name="confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></Field>
     <Notice>{error}</Notice>
-    <div><Button type="submit" disabled={busy}>Simpan kata sandi</Button></div>
+    <div><Button type="submit" pendingLabel={busy && "Menyimpan kata sandi…"}>Simpan kata sandi</Button></div>
   </form>;
 }

@@ -92,6 +92,71 @@ p {
 button:disabled {
   cursor: default;
 }
+.loading-spinner {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: loading-spin 0.75s linear infinite;
+}
+.loading-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.loading-status:empty {
+  position: absolute;
+}
+.image-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  pointer-events: none;
+}
+.image-loading-overlay > span {
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--paper);
+}
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  overflow: hidden;
+  background: var(--sage);
+  opacity: 0;
+  pointer-events: none;
+  animation: loading-reveal 0.12s ease-out 0.14s forwards;
+}
+.navigation-progress::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--ink);
+  animation: loading-slide 1.15s ease-in-out infinite;
+}
+@keyframes loading-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes loading-reveal {
+  to { opacity: 1; }
+}
+@keyframes loading-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(286%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress { opacity: 1; }
+  .navigation-progress::after { width: 100%; }
+}
 .container {
   max-width: calc(var(--max) + var(--gutter) * 2);
   padding-inline: var(--gutter);

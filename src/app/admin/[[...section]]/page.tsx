@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { AdminTeam } from "@/components/admin/admin-team";
 import { notFound } from "next/navigation";
 import { AdminCollection } from "@/components/admin/admin-collection";
