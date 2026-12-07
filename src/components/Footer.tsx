@@ -68,7 +68,7 @@ export default function Footer({ locale }: { locale: Locale }) {
               <span className="visually-hidden">{en ? " on Instagram (new tab)" : " di Instagram (tab baru)"}</span>
             </a>
             <div>
-              <a className="text-link" href="/brochure.pdf" download>
+              <a className="text-link" href="/pdf/Product%20Catalog%20Tallownara.pdf" download>
                 <Icon name="download" size={16} />
                 {en ? "Download catalogue (PDF)" : "Unduh katalog (PDF)"}
               </a>
