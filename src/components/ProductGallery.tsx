@@ -2,6 +2,7 @@
 import type { Product, Locale } from "../lib/commerce/types";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { ImageWithLoading } from "@/components/ui/image-with-loading";
 import Botanical from "./Botanical";
 import Icon from "./Icon";
 import styles from "./Detail.module.css";
@@ -9,6 +10,7 @@ import styles from "./Detail.module.css";
 export default function ProductGallery({ product, locale = "id" }: { product: Product; locale?: Locale }) {
   const en = locale === "en";
   const [active, setActive] = useState(0);
+  const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -56,8 +58,11 @@ export default function ProductGallery({ product, locale = "id" }: { product: Pr
           className={styles.galleryBranch}
           sizes="(max-width:700px) 150px, 200px"
         />
-        <Image
+        <ImageWithLoading
           key={image.src}
+          locale={locale}
+          overlay
+          showLoading={selected}
           src={image.src}
           alt={alt}
           width={700}
@@ -88,7 +93,7 @@ export default function ProductGallery({ product, locale = "id" }: { product: Pr
             key={item.src}
             aria-pressed={active === i}
             aria-label={(en ? "View image " : "Lihat gambar ") + (i + 1) + " · " + product.name}
-            onClick={() => setActive(i)}
+            onClick={() => { setSelected(true); setActive(i); }}
             className={product.color}
           >
             <Image src={item.src} alt="" width={75} height={75} sizes="75px" />
@@ -121,7 +126,10 @@ export default function ProductGallery({ product, locale = "id" }: { product: Pr
             </button>
           </div>
           <div className={`${styles.lightboxImage} ${product.color}`}>
-            <Image
+            <ImageWithLoading
+              key={image.src}
+              locale={locale}
+              overlay
               src={image.src}
               alt={alt}
               width={1200}

@@ -1,6 +1,6 @@
 "use client";
 import type { Locale } from "../lib/commerce/types";
-import Link from "next/link";
+import { NavigationLink as Link, useNavigationProgress } from "@/components/ui/navigation-progress";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { useCart } from "../lib/commerce/cart-client";
@@ -11,7 +11,12 @@ import Icon from "./Icon";
 import styles from "./Shell.module.css";
 
 function LanguageLink({ href, locale }: { href: string; locale: Locale }) {
-  return <a href={href} className={styles.language} hrefLang={locale} lang={locale}>
+  const { startDocumentNavigation } = useNavigationProgress();
+  return <a href={href} className={styles.language} hrefLang={locale} lang={locale} onClick={(event) => {
+    if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      startDocumentNavigation();
+    }
+  }}>
     {locale === "id" ? "ID" : "EN"}<span className="visually-hidden">{locale === "id" ? " Bahasa Indonesia" : " English"}</span>
   </a>;
 }

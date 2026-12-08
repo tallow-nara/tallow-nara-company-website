@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { Award, BookOpen, ImageIcon, MessageSquareQuote, Package, Pencil, Plus, Search, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

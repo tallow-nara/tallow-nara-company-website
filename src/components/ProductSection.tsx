@@ -1,5 +1,5 @@
 import type { CatalogProduct, Locale } from "../lib/commerce/types";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 
 import ProductCard from "./ProductCard";
 import { localPath } from "../lib/commerce/ui";

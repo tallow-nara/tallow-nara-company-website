@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { History, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminFormSection } from "./admin-form-section";

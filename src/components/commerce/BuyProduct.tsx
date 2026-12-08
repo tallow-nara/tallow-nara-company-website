@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import type { CatalogProduct, CatalogVariant, Locale } from "@/lib/commerce/types";
 import { addToCart } from "@/lib/commerce/cart-client";

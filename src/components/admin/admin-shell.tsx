@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
-import Link from "next/link";
+import { NavigationLink as Link, useNavigationProgress } from "@/components/ui/navigation-progress";
+import { LoadingSpinner, LoadingStatus } from "@/components/ui/loading-indicator";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight, Award, BookOpen, ChevronsUpDown, ClipboardList, Leaf, LogOut, Package, Settings2, Star, Users,
@@ -37,6 +38,7 @@ const groups = [
 function AdminAccount({ identity }: { identity: string }) {
   const { isMobile } = useSidebar();
   const router = useRouter();
+  const { startNavigation } = useNavigationProgress();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -46,8 +48,10 @@ function AdminAccount({ identity }: { identity: string }) {
     setError("");
     try {
       await api("auth/logout", {});
-      router.replace("/admin");
-      router.refresh();
+      startNavigation(() => {
+        router.replace("/admin");
+        router.refresh();
+      });
     } catch (failure) {
       setError(errorLabel(failure, "id"));
       setPending(false);
@@ -58,7 +62,7 @@ function AdminAccount({ identity }: { identity: string }) {
     <SidebarMenuItem>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <SidebarMenuButton type="button" size="lg" className="admin-account" aria-label="Menu akun admin">
+          <SidebarMenuButton type="button" size="lg" className="admin-account" aria-label="Menu akun admin" aria-busy={pending}>
             <Avatar className="size-8 shrink-0 rounded-md">
               <AvatarFallback className="admin-avatar rounded-md">{identity.slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
@@ -66,7 +70,7 @@ function AdminAccount({ identity }: { identity: string }) {
               <span className="truncate font-semibold">Admin toko</span>
               <span className="truncate text-xs text-muted-foreground">{identity}</span>
             </span>
-            <ChevronsUpDown className="ml-auto" />
+            {pending ? <LoadingSpinner /> : <ChevronsUpDown className="ml-auto" />}
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" side={isMobile ? "top" : "right"} sideOffset={8} className="min-w-52">
@@ -79,7 +83,7 @@ function AdminAccount({ identity }: { identity: string }) {
             event.preventDefault();
             void logout();
           }}>
-            <LogOut aria-hidden />{pending ? "Keluar…" : "Keluar"}
+            {pending ? <LoadingStatus label="Sedang keluar…" /> : <><LogOut aria-hidden />Keluar</>}
           </DropdownMenuItem>
           <AdminNotice>{error}</AdminNotice>
         </DropdownMenuContent>

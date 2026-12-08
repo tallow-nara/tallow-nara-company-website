@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, ClipboardCheck, PackageCheck, Search, Truck } from "lucide-react";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ClipboardCheck, PackageCheck, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { formatDate, money, orderStates } from "@/lib/commerce/ui";
 import type { ShopDatabase } from "@/lib/commerce/database";
 import type { QueryParams } from "@/lib/commerce/types";
 import { AdminField } from "./admin-controls";
+import { AdminOrderFilter } from "./admin-order-filter";
 import { AdminEmpty, AdminPage, OrderBadge } from "./admin-page";
 
 const queues = [
@@ -51,7 +52,7 @@ export async function AdminOrders({ db, query }: { db: ShopDatabase; query: Quer
     </div>
     <Card className="admin-panel">
       <div className="admin-panel-heading"><h2>Daftar pesanan</h2><span className="admin-count">{total.toLocaleString("id-ID")}</span></div>
-      <form key={state + ":" + number} className="admin-order-filter" action="/admin">
+      <AdminOrderFilter key={state + ":" + number}>
         <AdminField label="Nomor pesanan">
           <Input name="number" type="search" inputMode="numeric" pattern="[0-9]*" maxLength={12} defaultValue={number} placeholder="Cari nomor pesanan" />
         </AdminField>
@@ -61,8 +62,7 @@ export async function AdminOrders({ db, query }: { db: ShopDatabase; query: Quer
             {Object.entries(orderStates).map(([code, [label]]) => <NativeSelectOption key={code} value={code}>{label}</NativeSelectOption>)}
           </NativeSelect>
         </AdminField>
-        <Button type="submit"><Search aria-hidden />Cari</Button>
-      </form>
+      </AdminOrderFilter>
       {orders.length > 0 ? <Table className="admin-table orders-table" aria-label="Daftar pesanan">
         <TableHeader><TableRow>
           <TableHead>Pesanan</TableHead><TableHead>Penerima</TableHead><TableHead>Status</TableHead><TableHead>Total</TableHead>

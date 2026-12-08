@@ -1,5 +1,5 @@
 import type { BreadcrumbItem } from "../lib/seo";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import Icon from "./Icon";
 import { breadcrumbSchema } from "../lib/seo";
 

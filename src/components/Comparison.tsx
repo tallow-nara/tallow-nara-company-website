@@ -1,7 +1,7 @@
 "use client";
 import type { Product, Locale } from "../lib/commerce/types";
 import { useState } from "react";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/navigation-progress";
 import { comparisonRows } from "../data/products";
 import { localPath } from "../lib/commerce/ui";
 import Icon from "./Icon";

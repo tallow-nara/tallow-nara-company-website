@@ -3,7 +3,7 @@
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import type { AdminProduct, ContentRow, ProductRow, VariantRow } from "../../lib/commerce/database";
 import type { ContentKind, Destination, GalleryImage, Locale, ShopSettings } from "../../lib/commerce/types";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FileText, Images, Landmark, Languages, Layers, Package, QrCode, Save, Truck, Upload } from "lucide-react";
@@ -12,6 +12,7 @@ import { adminSections } from "@/lib/commerce/admin-navigation";
 import { api, courierCodes, courierLabel, errorLabel, isTestVariant } from "../../lib/commerce/ui";
 import { AdminDisclosure, AdminField as Field, AdminNotice as Notice } from "@/components/admin/admin-controls";
 import { Button } from "@/components/ui/button";
+import { LoadingStatus } from "@/components/ui/loading-indicator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -21,45 +22,62 @@ import { Textarea } from "@/components/ui/textarea";
 import { DestinationSearch } from "./DestinationSearch";
 import styles from "./Commerce.module.css";
 
-function SaveButtons({ busy, publishing }: { busy: boolean; publishing?: boolean }) {
-  return <div className="admin-save-actions" aria-busy={busy}>
+type SaveAction = "draft" | "publish" | "save";
+
+function SaveButtons({ action, uploading, publishing }: { action: SaveAction | null; uploading?: boolean; publishing?: boolean }) {
+  const disabled = action !== null || uploading;
+  return <div className="admin-save-actions">
     {publishing ? <>
-      <Button type="submit" variant="outline" name="save" value="draft" disabled={busy}>Simpan draf</Button>
-      <Button type="submit" name="save" value="publish" disabled={busy}><Upload aria-hidden />Terbitkan</Button>
-    </> : <Button type="submit" disabled={busy}><Save aria-hidden />{busy ? "Menyimpan…" : "Simpan perubahan"}</Button>}
+      <Button type="submit" variant="outline" name="save" value="draft" disabled={disabled}
+        pendingLabel={action === "draft" && "Menyimpan draf…"}>Simpan draf</Button>
+      <Button type="submit" name="save" value="publish" disabled={disabled}
+        pendingLabel={action === "publish" && "Menerbitkan…"}><Upload aria-hidden />Terbitkan</Button>
+    </> : <Button type="submit" disabled={disabled} pendingLabel={action === "save" && "Menyimpan…"}>
+      <Save aria-hidden />Simpan perubahan
+    </Button>}
   </div>;
 }
 
-function useSave<T>(section: string, afterSave?: (saved: T) => void) {
-  const [busy, setBusy] = useState(false);
+function useSave<T>(section: string, { onSaved, redirectTo }: { onSaved?: (saved: T) => void; redirectTo?: string } = {}) {
+  const [action, setAction] = useState<SaveAction>("save");
+  const [leaving, setLeaving] = useState(false);
+  const [saving, startSaving] = useTransition();
+  const activeAction = saving || leaving ? action : null;
   const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>, getData: (fields: FormData, action?: string) => object) {
+  function submit(event: FormEvent<HTMLFormElement>, getData: (fields: FormData, action?: string) => object, uploading = false) {
     event.preventDefault();
-    if (busy) return;
+    if (activeAction || uploading) return;
     const fields = new FormData(event.currentTarget);
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const action = submitter instanceof HTMLButtonElement ? submitter.value : undefined;
-    setBusy(true);
+    const value = submitter instanceof HTMLButtonElement ? submitter.value : undefined;
+    setAction(value === "draft" || value === "publish" ? value : "save");
     setError("");
-    try {
-      const saved = await api<T>("admin/" + section, getData(fields, action));
-      if (afterSave) afterSave(saved);
-      else window.location.reload();
-    } catch (failure) {
-      setError(errorLabel(failure, "id"));
-    } finally {
-      setBusy(false);
-    }
+    startSaving(async () => {
+      try {
+        const saved = await api<T>("admin/" + section, getData(fields, value));
+        if (onSaved) {
+          startSaving(() => onSaved(saved));
+        } else {
+          if (redirectTo) window.location.replace(redirectTo);
+          else window.location.reload();
+          setLeaving(true);
+        }
+      } catch (failure) {
+        setError(errorLabel(failure, "id"));
+      }
+    });
   }
-  return { busy, error, submit };
+  return { action: activeAction, error, submit };
 }
 
-function UploadImage({ current, onChange, onUploading, label }: { current?: string; onChange: (url: string) => void; label: string; onUploading: (pending: boolean) => void }) {
+function UploadImage({ current, onChange, onUploading, label, disabled }: {
+  current?: string; onChange: (url: string) => void; label: string; onUploading: (pending: boolean) => void; disabled: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || busy || disabled) return;
     onUploading(true);
     setBusy(true);
     setError("");
@@ -80,10 +98,11 @@ function UploadImage({ current, onChange, onUploading, label }: { current?: stri
 
   return <div className="admin-upload">
     {current && <Image src={current} alt={label} width={180} height={180} className={styles.preview} unoptimized />}
-    <Field label={busy ? "Mengunggah foto…" : label} hint="JPG, PNG, atau WebP hingga 4 MB.">
-      <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={upload} />
+    <Field label={label} hint="JPG, PNG, atau WebP hingga 4 MB.">
+      <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || disabled} onChange={upload} />
     </Field>
-    {current && <div><Button type="button" variant="outline" onClick={() => onChange("")}>Lepas foto</Button></div>}
+    <LoadingStatus active={busy} label="Mengunggah foto…" />
+    {current && <div><Button type="button" variant="outline" disabled={busy || disabled} onClick={() => onChange("")}>Lepas foto</Button></div>}
     <Notice>{error}</Notice>
   </div>;
 }
@@ -112,7 +131,7 @@ function paragraphs(input: string) {
 function ProductForm({ product, onSaved }: { product?: ProductRow; onSaved: (product: ProductRow) => void }) {
   const [gallery, setGallery] = useState<GalleryImage[]>(product?.shared.gallery ?? []);
   const [uploading, setUploading] = useState(false);
-  const { busy, error, submit } = useSave<ProductRow>("products", onSaved);
+  const { action, error, submit } = useSave<ProductRow>("products", { onSaved });
   function payload(fields: FormData, action?: string) {
     const translations = Object.fromEntries((["id", "en"] as const).map((language) => [language, {
       name: textValue(fields, language + "-name"),
@@ -133,7 +152,7 @@ function ProductForm({ product, onSaved }: { product?: ProductRow; onSaved: (pro
     };
   }
 
-  return <form onSubmit={(event) => submit(event, payload)} className="admin-editor">
+  return <form onSubmit={(event) => submit(event, payload, uploading)} className="admin-editor">
     <AdminFormSection icon={<Package />} title="Identitas produk">
       <Field label="Slug" hint={product ? "Alamat produk sudah ditetapkan." : "Gunakan huruf kecil dan tanda hubung untuk alamat produk."}><Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" readOnly={Boolean(product)} defaultValue={product?.slug} /></Field>
       <div className="admin-field-pair">
@@ -177,16 +196,16 @@ function ProductForm({ product, onSaved }: { product?: ProductRow; onSaved: (pro
             setGallery((items) => items.filter((item) => item.src !== entry.src))}>Lepas foto</Button>
         </div>
       </CardContent></Card>)}
-      {gallery.length < 12 && <UploadImage onUploading={setUploading} label="Tambah foto galeri" onChange={(src) =>
+      {gallery.length < 12 && <UploadImage disabled={action !== null} onUploading={setUploading} label="Tambah foto galeri" onChange={(src) =>
         setGallery((items) => [...items, { src, alt: "", type: "photo" }])} />}
     </AdminFormSection>
     <Notice>{error}</Notice>
-    <SaveButtons publishing busy={busy || uploading} />
+    <SaveButtons publishing action={action} uploading={uploading} />
   </form>;
 }
 
 function VariantForm({ variant, productId }: { variant?: VariantRow; productId: string }) {
-  const { busy, error, submit } = useSave("variants");
+  const { action, error, submit } = useSave("variants");
   function payload(fields: FormData) {
     return {
       id: variant?.id, previous_stock: variant?.stock, product_id: productId, sku: fields.get("sku"), label: fields.get("label"), label_en: fields.get("label_en"),
@@ -210,7 +229,7 @@ function VariantForm({ variant, productId }: { variant?: VariantRow; productId: 
     </div>
     <Field label="Aktif untuk dibeli" horizontal><Checkbox name="active" defaultChecked={variant?.active} /></Field>
     <Notice>{error}</Notice>
-    <SaveButtons busy={busy} />
+    <SaveButtons action={action} />
   </form>;
 }
 
@@ -241,7 +260,7 @@ export function ContentForm({ entry, kind }: { entry?: ContentRow; kind: Content
   const [image, setImage] = useState(entry?.shared.image ?? "");
   const testimonial = kind === "testimonial";
   const [uploading, setUploading] = useState(false);
-  const { busy, error, submit } = useSave("content", () => window.location.replace(adminSections[kind].href));
+  const { action, error, submit } = useSave("content", { redirectTo: adminSections[kind].href });
   function payload(fields: FormData, action?: string) {
     return {
       id: entry?.id, kind, slug: fields.get("slug") || entry?.slug || crypto.randomUUID(),
@@ -252,7 +271,7 @@ export function ContentForm({ entry, kind }: { entry?: ContentRow; kind: Content
       }])),
     };
   }
-  return <form className="admin-editor" onSubmit={(event) => submit(event, payload)}>
+  return <form className="admin-editor" onSubmit={(event) => submit(event, payload, uploading)}>
     <AdminFormSection icon={<FileText />} title={testimonial ? "Pemberi testimoni" : "Rincian " + adminSections[kind].label.toLowerCase()}>
       {testimonial && <Field label="Nama pelanggan"><Input name="name" defaultValue={entry?.shared.name} /></Field>}
       <div className="admin-field-pair">
@@ -262,7 +281,7 @@ export function ContentForm({ entry, kind }: { entry?: ContentRow; kind: Content
         </NativeSelect></Field>}
         <Field label="Urutan tampil"><Input name="sort" type="number" min="0" required defaultValue={entry?.sort_order ?? 0} /></Field>
       </div>
-      <UploadImage label={testimonial ? "Foto pemberi testimoni" : "Foto sampul"} current={image} onChange={setImage} onUploading={setUploading} />
+      <UploadImage disabled={action !== null} label={testimonial ? "Foto pemberi testimoni" : "Foto sampul"} current={image} onChange={setImage} onUploading={setUploading} />
     </AdminFormSection>
     <AdminFormSection icon={<Languages />} title="Teks dan terjemahan" description="Lengkapi kedua bahasa sebelum menerbitkan konten.">
       <TranslatedFields>{(language) => <>
@@ -273,7 +292,7 @@ export function ContentForm({ entry, kind }: { entry?: ContentRow; kind: Content
       </>}</TranslatedFields>
     </AdminFormSection>
     <Notice>{error}</Notice>
-    <SaveButtons publishing busy={busy || uploading} />
+    <SaveButtons publishing action={action} uploading={uploading} />
   </form>;
 }
 
@@ -282,7 +301,7 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
   const [image, setImage] = useState(settings.qris_image ?? "");
   const [origin, setOrigin] = useState<Pick<Destination, "id" | "label"> | null>(settings.origin_id ? { id: settings.origin_id, label: settings.origin_label ?? "" } : null);
   const [saved, setSaved] = useState(false);
-  const { busy, error, submit } = useSave("settings", () => setSaved(true));
+  const { action, error, submit } = useSave("settings", { onSaved: () => setSaved(true) });
   function payload(fields: FormData) {
     setSaved(false);
     return {
@@ -294,7 +313,7 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
   }
   return <div className="admin-editor" onChange={() => setSaved(false)}>
     <AdminFormSection icon={<Truck />} title="Pengiriman" description="Lokasi asal dan kurir digunakan untuk menghitung ongkir saat checkout.">
-      <DestinationSearch selected={origin} onSelect={(destination) => { setOrigin(destination); setSaved(false); }} locale="id" admin />
+      <DestinationSearch selected={origin} onSelect={(destination) => { setOrigin(destination); setSaved(false); }} disabled={action !== null} locale="id" admin />
       <fieldset><legend>Kurir aktif</legend>{courierCodes.map(code => <label key={code} className="mr-4 inline-flex items-center gap-2">
         <input type="checkbox" name="couriers" value={code} form="store-settings" defaultChecked={settings.couriers?.includes(code)} />{courierLabel(code)}
       </label>)}</fieldset>
@@ -302,10 +321,10 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
         <Textarea name="pickup_address" form="store-settings" maxLength={500} defaultValue={settings.pickup_address ?? ""} />
       </Field>
     </AdminFormSection>
-    <form id="store-settings" className="admin-editor" onSubmit={(event) => submit(event, payload)}>
+    <form id="store-settings" className="admin-editor" onSubmit={(event) => submit(event, payload, uploading)}>
       <AdminFormSection icon={<QrCode />} title="QRIS" description="Kode QR dan nama merchant yang dilihat pelanggan saat membayar.">
         <Field label="Nama merchant"><Input name="qris_merchant" defaultValue={settings.qris_merchant} /></Field>
-        <UploadImage label="Gambar QRIS statis" current={image} onChange={(url) => { setImage(url); setSaved(false); }} onUploading={setUploading} />
+        <UploadImage disabled={action !== null} label="Gambar QRIS statis" current={image} onChange={(url) => { setImage(url); setSaved(false); }} onUploading={setUploading} />
       </AdminFormSection>
       <AdminFormSection icon={<Landmark />} title="Transfer bank" description="Rekening tujuan untuk pembayaran melalui transfer.">
         <div className="admin-field-pair">
@@ -316,7 +335,7 @@ export function SettingsForm({ settings }: { settings: ShopSettings }) {
       </AdminFormSection>
       {saved && <Notice error={false}>Pengaturan disimpan.</Notice>}
       <Notice>{error}</Notice>
-      <SaveButtons busy={busy || uploading} />
+      <SaveButtons action={action} uploading={uploading} />
     </form>
   </div>;
 }

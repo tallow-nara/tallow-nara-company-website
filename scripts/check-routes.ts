@@ -60,7 +60,7 @@ for (const p of paths)
   assert.ok(sitemap.includes(site.url + (p === "/" ? "" : p)));
 const robots = await (await fetch(base + "/robots.txt")).text();
 assert.ok(robots.includes(indexable ? "Allow: /" : "Disallow: /"));
-assert.equal((await fetch(base + "/brochure.pdf")).status, 200);
+assert.equal((await fetch(base + "/pdf/Product%20Catalog%20Tallownara.pdf")).status, 200);
 console.log("PASS unknown routes, sitemap, robots, brochure");
 
 for (const path of ["/en", "/en/shop", "/en/about", "/en/contact", "/en/articles", ...products.map((product) => "/en/products/" + product.slug)]) {

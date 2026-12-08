@@ -2,7 +2,8 @@
 
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { NavigationLink as Link, useNavigationProgress } from "@/components/ui/navigation-progress";
+import { LoadingStatus } from "@/components/ui/loading-indicator";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
 }) {
   const en = locale === "en";
   const router = useRouter();
+  const { startNavigation } = useNavigationProgress();
   const { items, ready } = useCart();
   const rows = cartRows(catalog, items);
   const itemsKey = JSON.stringify(items);
@@ -101,7 +103,9 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
       updateQuote(await api<Quote>("shipping/quote", { items, destination: destinationId }));
     } catch (failure) {
       setError(failure);
-      if (failure instanceof ApiError && ["stock_unavailable", "pickup_unavailable"].includes(failure.message)) router.refresh();
+      if (failure instanceof ApiError && ["stock_unavailable", "pickup_unavailable"].includes(failure.message)) {
+        startNavigation(() => router.refresh());
+      }
     } finally {
       setBusy(null);
     }
@@ -131,7 +135,7 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
         if (failure.quote) updateQuote(failure.quote);
         else if (["stock_unavailable", "quote_changed", "payment_unavailable", "pickup_unavailable"].includes(failure.message)) {
           setStage(1); setQuote(null);
-          router.refresh();
+          startNavigation(() => router.refresh());
         }
       }
       submitting.current = false;
@@ -146,7 +150,7 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
   const cartPath = localPath(locale, "/cart");
   const cartLink = <Button asChild variant="link"><Link href={cartPath}><ArrowLeft size={16} />{en ? "Back to cart" : "Kembali ke keranjang"}</Link></Button>;
   if (!ready) return <CartLoading locale={locale} />;
-  if (completed) return <p role="status">{en ? "Opening your order…" : "Membuka pesanan Anda…"}</p>;
+  if (completed) return <LoadingStatus label={en ? "Opening your order…" : "Membuka pesanan Anda…"} />;
   if (!rows.length) return <EmptyCart locale={locale} />;
   if (rows.some(({ quantity, variant }) => (variant?.available ?? 0) < quantity)) return <Card className={styles.surface}>
     <Notice>{en ? "Availability has changed. Update your cart before continuing." : "Stok produk berubah. Sesuaikan jumlah di keranjang sebelum melanjutkan."}</Notice>
@@ -190,7 +194,10 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
             <Field label={en ? "Order notes (optional)" : "Catatan pesanan (opsional)"}><Input name="note" defaultValue={recipient.note} maxLength={250} disabled={!!busy} /></Field>
             {errorNotice}
             {!pickup && !destination && <p className={styles.help}>{en ? "Select a location from the search results to see shipping options." : "Pilih lokasi dari hasil pencarian untuk melihat layanan kurir."}</p>}
-            <Button type="submit" disabled={destinationId === undefined || !!busy}>{pickup ? (en ? "Continue to payment" : "Lanjut ke pembayaran") : busy ? (en ? "Checking rates…" : "Menghitung ongkir…") : (en ? "Choose shipping" : "Lanjut pilih kurir")}<ArrowRight size={16} /></Button>
+            <Button type="submit" disabled={destinationId === undefined || !!busy}
+              pendingLabel={busy === "rates" && (pickup ? (en ? "Checking pickup…" : "Memeriksa pengambilan…") : (en ? "Checking rates…" : "Menghitung ongkir…"))}>
+              {pickup ? (en ? "Continue to payment" : "Lanjut ke pembayaran") : (en ? "Choose shipping" : "Lanjut pilih kurir")}<ArrowRight size={16} />
+            </Button>
           </form>
           <div>{cartLink}</div>
         </>}
@@ -230,7 +237,9 @@ export default function Checkout({ catalog, locale, phone = "", name = "", shipp
         {step === 3 && <div className={styles.nextAction}>
           {errorNotice}
           <p>{en ? "Your payment instructions will appear after you confirm this order." : "Setelah pesanan dibuat, Anda akan melihat instruksi pembayaran dan cara mengunggah bukti."}</p>
-          <Button type="button" onClick={placeOrder} disabled={!!busy}>{busy ? (en ? "Placing order…" : "Membuat pesanan…") : (en ? "Confirm and place order" : "Konfirmasi dan buat pesanan")}</Button>
+          <Button type="button" onClick={placeOrder} pendingLabel={busy === "order" && (en ? "Placing order…" : "Membuat pesanan…")}>
+            {en ? "Confirm and place order" : "Konfirmasi dan buat pesanan"}
+          </Button>
         </div>}
       </Summary>
     </div>
